@@ -1125,7 +1125,7 @@
           openDate: $('fOpenDate').value, minHoldDays: Number($('fMinHoldDays').value) || 0,
           paymentMethod: $('fPaymentMethod').value.trim(), billingDay: $('fBillingDay').value === '' ? '' : Number($('fBillingDay').value),
           deviceSalePrice: Number($('fDeviceSalePrice').value) || 0, status: $('fStatus').value, memo: $('fMemo').value.trim(),
-          checklist: {}, payments: state.draftPayments, gifts: state.draftGifts, addons: state.draftAddons, images: state.draftImages,
+          payments: state.draftPayments, gifts: state.draftGifts, addons: state.draftAddons, images: state.draftImages,
           updatedAt: existing?.updatedAt || new Date().toISOString(), createdAt: existing?.createdAt || new Date().toISOString(),
         };
         const btn = $('btnSaveLine'); btn.disabled = true; btn.textContent = '저장 중...';
@@ -1254,7 +1254,7 @@
       }
 
       /* CSV / JSON 백업 */
-      const CSV_HEADERS = ['id','nickname','phone','owner','device','simType','carrier','network','planName','baseFee','openDate','minHoldDays','paymentMethod','billingDay','deviceSalePrice','status','memo','checklistJson','paymentsJson','giftsJson','addonsJson','updatedAt','createdAt'];
+      const CSV_HEADERS = ['id','nickname','phone','owner','device','simType','carrier','network','planName','baseFee','openDate','minHoldDays','paymentMethod','billingDay','deviceSalePrice','status','memo','paymentsJson','giftsJson','addonsJson','updatedAt','createdAt'];
       const csvCell = (v) => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
       const dlBlob = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href); };
       function parseCsv(text) {
@@ -1274,7 +1274,7 @@
       function exportCsv() {
         const rows = [CSV_HEADERS.join(',')];
         state.lines.forEach((l) => {
-          const o = { ...l, checklistJson: JSON.stringify(l.checklist || {}), paymentsJson: JSON.stringify(l.payments || []), giftsJson: JSON.stringify(l.gifts || []), addonsJson: JSON.stringify(l.addons || []) };
+          const o = { ...l, paymentsJson: JSON.stringify(l.payments || []), giftsJson: JSON.stringify(l.gifts || []), addonsJson: JSON.stringify(l.addons || []) };
           rows.push(CSV_HEADERS.map((h) => csvCell(o[h])).join(','));
         });
         dlBlob(new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), `회선매니저_${todayStr()}.csv`);
@@ -1292,7 +1292,7 @@
             baseFee: Number(o.baseFee) || 0, openDate: o.openDate || '', minHoldDays: Number(o.minHoldDays) || 0,
             paymentMethod: o.paymentMethod || '', billingDay: o.billingDay === '' ? '' : Number(o.billingDay),
             deviceSalePrice: Number(o.deviceSalePrice) || 0, status: o.status || 'active', memo: o.memo || '',
-            checklist: sp(o.checklistJson, {}), payments: sp(o.paymentsJson, []), gifts: sp(o.giftsJson, []), addons: sp(o.addonsJson, []),
+            payments: sp(o.paymentsJson, []), gifts: sp(o.giftsJson, []), addons: sp(o.addonsJson, []),
             images: state.lines.find((x) => x.id === o.id)?.images || [],
             updatedAt: o.updatedAt || new Date().toISOString(), createdAt: o.createdAt || new Date().toISOString(),
           };
