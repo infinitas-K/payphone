@@ -991,8 +991,6 @@
         state.draftGifts = JSON.parse(JSON.stringify(l?.gifts || []));
         state.draftAddons = JSON.parse(JSON.stringify(l?.addons || []));
         state.draftImages = JSON.parse(JSON.stringify(l?.images || []));
-        const ck = l?.checklist || {};
-        $('checklistEditor').querySelectorAll('input[data-ck]').forEach((i) => { i.checked = Boolean(ck[i.dataset.ck]); });
         renderPaymentsEditor(); renderGiftsEditor(); renderAddonsEditor(); renderModalImages(); updateCalcBanner();
         $('lineModal').classList.remove('hidden');
       }
@@ -1119,7 +1117,6 @@
         const nickname = $('fNickname').value.trim();
         if (!nickname) { toast('회선 별명을 입력하세요.', 'err'); $('fNickname').focus(); return; }
         const existing = state.editingLineId ? state.lines.find((l) => l.id === state.editingLineId) : null;
-        const checklist = {}; $('checklistEditor').querySelectorAll('input[data-ck]').forEach((i) => { checklist[i.dataset.ck] = i.checked; });
         const lineObj = {
           id: existing ? existing.id : uid('line'), nickname,
           phone: $('fPhone').value.trim(), owner: $('fOwner').value.trim(), device: $('fDevice').value.trim(),
@@ -1128,7 +1125,7 @@
           openDate: $('fOpenDate').value, minHoldDays: Number($('fMinHoldDays').value) || 0,
           paymentMethod: $('fPaymentMethod').value.trim(), billingDay: $('fBillingDay').value === '' ? '' : Number($('fBillingDay').value),
           deviceSalePrice: Number($('fDeviceSalePrice').value) || 0, status: $('fStatus').value, memo: $('fMemo').value.trim(),
-          checklist, payments: state.draftPayments, gifts: state.draftGifts, addons: state.draftAddons, images: state.draftImages,
+          checklist: {}, payments: state.draftPayments, gifts: state.draftGifts, addons: state.draftAddons, images: state.draftImages,
           updatedAt: existing?.updatedAt || new Date().toISOString(), createdAt: existing?.createdAt || new Date().toISOString(),
         };
         const btn = $('btnSaveLine'); btn.disabled = true; btn.textContent = '저장 중...';
