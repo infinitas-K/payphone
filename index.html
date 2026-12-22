@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>회선 매니저 v5.1</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.16);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: 14px; color: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Header & Navigation */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .brand-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .top-tabs {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      gap: 4px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .top-tab {
+      border: none;
+      background: transparent;
+      padding: 11px 16px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .top-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .bottom-tabs {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 4px 6px calc(6px + var(--safe-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+    }
+    .bot-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 2px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      position: relative;
+    }
+    .bot-tab.active { color: var(--primary); background: var(--primary-soft); }
+    .tab-badge-dot {
+      position: absolute;
+      top: 4px;
+      right: calc(50% - 19px);
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 14px 92px;
+    }
+
+    /* Badges & Buttons */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .b-blue { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
+    .b-rose { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .b-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .b-slate { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-rose { background: var(--rose-soft); border-color: #fecdd3; color: var(--rose); }
+    .btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-sm { min-height: 34px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; min-height: 34px; padding: 0; }
+
+    /* Form Controls */
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .textarea { min-height: 76px; resize: vertical; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Toolbar */
+    .toolbar { padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .search-wrap { flex: 1 1 220px; position: relative; }
+    .search-wrap input { padding-left: 34px; }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
+    .chips { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #475569;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Lines Card Grid */
+    .lines-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .line-card { padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.15s; }
+    .line-card:hover { box-shadow: var(--shadow-md); }
+    .line-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .line-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .line-alias { font-size: 15px; font-weight: 800; }
+    .line-phone-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .line-phone { font-size: 14px; font-weight: 700; }
+    .line-meta { font-size: 12px; color: var(--muted); text-align: right; }
+
+    .profit-box {
+      border-radius: 11px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .profit-box.pos { background: #f0fdf4; border-color: #bbf7d0; }
+    .profit-box.neg { background: #fff1f2; border-color: #fecdd3; }
+    .profit-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 11px; margin-bottom: 7px; }
+    .profit-cols strong { display: block; font-size: 12px; margin-top: 1px; }
+    .profit-total {
+      border-top: 1px dashed rgba(15, 23, 42, 0.12);
+      padding-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .profit-total strong { font-size: 15px; font-weight: 800; }
+
+    .quick-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quick-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      cursor: pointer;
+      min-height: 34px;
+    }
+    .quick-item input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    .quick-item.gift-wait { background: var(--amber-soft); border-color: #fde68a; color: #92400e; font-weight: 600; }
+    .quick-item.addon-wait { background: var(--rose-soft); border-color: #fecdd3; color: #9f1239; font-weight: 600; }
+    .quick-item.done { background: var(--surface-2); color: #94a3b8; text-decoration: line-through; }
+
+    .thumb-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .thumb-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      padding: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+    }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-ph {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--muted);
+      background: #f1f5f9;
+    }
+
+    .line-footer {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Table View */
+    .table-wrap { overflow-x: auto; }
+    table.tbl { width: 100%; border-collapse: collapse; min-width: 980px; font-size: 13px; }
+    table.tbl th {
+      background: var(--surface-2);
+      color: #475569;
+      font-weight: 700;
+      font-size: 12px;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.tbl td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    table.tbl tr:hover td { background: var(--surface-2); }
+    .t-right { text-align: right !important; }
+    .t-center { text-align: center !important; }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .gallery-card { overflow: hidden; display: flex; flex-direction: column; }
+    .gallery-thumb {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      background: #f1f5f9;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-body { padding: 10px 12px; }
+    .gallery-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gallery-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 3px; gap: 6px; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      background: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 50%, #f8fafc 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 26px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .login-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .login-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+    .remember-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #334155;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+    .remember-box input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+    .login-err {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      border: 1px solid #fecdd3;
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-panel {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .modal-body { overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sticky-calc {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(248, 250, 252, 0.97);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .form-wrap { padding: 16px; display: flex; flex-direction: column; gap: 20px; }
+    .f-sec { display: flex; flex-direction: column; gap: 10px; }
+    .f-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .f-title { font-size: 13px; font-weight: 800; color: #1e293b; }
+    .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .row-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items: end;
+    }
+    .c1 { grid-column: span 1; } .c2 { grid-column: span 2; } .c3 { grid-column: span 3; }
+    .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: var(--surface-2);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone.drag { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.96);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+    .lb-top {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-wrap: wrap;
+    }
+    .lb-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .lb-stage.grabbing { cursor: grabbing; }
+    .lb-stage img { max-width: 94%; max-height: 90%; object-fit: contain; will-change: transform; }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+    .lb-bot {
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.88);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lb-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .lb-strip-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 0;
+      background: #1e293b;
+      flex-shrink: 0;
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    .lb-strip-btn.active { border-color: #60a5fa; opacity: 1; }
+    .lb-strip-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 34px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(148, 163, 184, 0.35);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toasts {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+      width: calc(100% - 28px);
+      max-width: 420px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .empty-box {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .top-tabs { display: none; }
+      .bottom-tabs { display: grid; }
+      .desktop-only { display: none !important; }
+      .lines-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .g2, .g3 { grid-template-columns: 1fr; }
+      .row-card { grid-template-columns: 1fr; }
+      .row-card > * { grid-column: span 1 !important; }
+      .modal-bg { padding: 0; align-items: flex-end; }
+      .modal-panel { max-height: 96vh; border-radius: 18px 18px 0 0; }
+      .lb-nav { display: none; }
+      .main { padding: 12px 12px calc(86px + var(--safe-bottom)); }
+      .kpi-val { font-size: 16px; }
+    }
+    @media (min-width: 769px) {
+      .toasts { bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="login-wrap hidden">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <div class="brand-icon" style="width:44px;height:44px;border-radius:12px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="M9 10l2 2 4-4"/></svg>
+        </div>
+        <div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">회선 매니저 v5.1</div>
+          <div style="font-size:12px;color:var(--muted);">Google Sheets · Drive 비공개 연동 PWA</div>
+        </div>
+      </div>
+
+      <div id="loginErr" class="login-err hidden"></div>
+
+      <!-- Password-only (when DEFAULT_API_URL is set) -->
+      <div id="loginDefaultBox" class="hidden">
+        <div style="margin-bottom:10px;">
+          <label class="label" for="pwOnly">비밀번호</label>
+          <div style="position:relative;">
+            <input id="pwOnly" type="password" class="input" placeholder="접속 비밀번호 입력" style="padding-right:64px;" onkeydown="if(event.key==='Enter') submitLogin()" />
+            <button type="button" class="btn btn-sm" style="position:absolute;right:4px;top:4px;min-height:34px;border:none;background:#f1f5f9;" onclick="togglePw('pwOnly',this)">보기</button>
+          </div>
+        </div>
+        <button type="button" style="border:none;background:none;color:var(--primary);font-size:12px;font-weight:600;padding:0;cursor:pointer;text-decoration:underline;margin-bottom:10px;" onclick="document.getElementById('altServerBox').classList.toggle('hidden')">다른 서버 연결 / 연결 키 사용</button>
+        <div id="altServerBox" class="hidden" style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);margin-bottom:10px;">
+          <label class="label" for="altConnKey">연결 키 (LMKEY1:...)</label>
+          <input id="altConnKey" class="input" placeholder="LMKEY1:..." />
+        </div>
+      </div>
+
+      <!-- URL + Password or Connection Key (when DEFAULT_API_URL is blank) -->
+      <div id="loginManualBox">
+        <div class="login-tabs">
+          <button type="button" id="lTabUrl" class="login-tab active" onclick="setLoginTab('url')">URL + 비밀번호</button>
+          <button type="button" id="lTabKey" class="login-tab" onclick="setLoginTab('key')">연결 키 붙여넣기</button>
+        </div>
+
+        <div id="lPanelUrl">
+          <div style="margin-bottom:10px;">
+            <label class="label" for="lApiUrl">Apps Script 웹 앱 URL (/exec)</label>
+            <input id="lApiUrl" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div style="margin-bottom:6px;">
+            <label class="label" for="lPw">비밀번호 (token)</label>
+            <div style="position:relative;">
+              <input id="lPw" type="password" class="input" placeholder="설정한 비밀번호 입력" style="padding-right:64px;" onkeydown="if(event.key==='Enter') submitLogin()" />
+              <button type="button" class="btn btn-sm" style="position:absolute;right:4px;top:4px;min-height:34px;border:none;background:#f1f5f9;" onclick="togglePw('lPw',this)">보기</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lPanelKey" class="hidden">
+          <label class="label" for="lConnKey">연결 키 붙여넣기 (LMKEY1:...)</label>
+          <textarea id="lConnKey" class="textarea" placeholder="설정 탭에서 복사한 LMKEY1:... 문자열을 붙여넣으세요."></textarea>
+        </div>
+      </div>
+
+      <label class="remember-box">
+        <input type="checkbox" id="lRemember" />
+        <div>
+          <div style="font-weight:700;color:var(--text);">이 기기 기억하기</div>
+          <div style="color:var(--muted);margin-top:2px;line-height:1.45;">
+            개인 기기(폰·집 노트북)에서만 체크 / <strong>사무실 PC는 해제 권장</strong><br />
+            해제 시 <code>sessionStorage</code> + 메모리 캐시만 사용하며 탭 종료·로그아웃 시 즉시 삭제됩니다.
+          </div>
+        </div>
+      </label>
+
+      <button type="button" id="loginBtn" class="btn btn-primary" style="width:100%;min-height:44px;font-size:15px;" onclick="submitLogin()">접속</button>
+
+      <div style="text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid #f1f5f9;">
+        <button type="button" style="border:none;background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;" onclick="enterDemoMode()">
+          체험 모드로 미리보기 (샘플 데이터)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="appShell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="M9 10l2 2 4-4"/></svg>
+          </div>
+          <div class="brand-row">
+            <span class="brand-title">회선 매니저 v5.1</span>
+            <span id="modeBadge" class="badge b-amber hidden">임시 접속 모드</span>
+            <span id="syncBadge" class="badge b-slate">대기</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="maskBtn" onclick="toggleMask()">마스킹 ON</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="openLineModal()">+ 회선</button>
+          <button type="button" class="btn btn-sm btn-rose desktop-only" onclick="confirmLogout()">로그아웃</button>
+        </div>
+      </div>
+
+      <nav class="top-tabs" role="tablist">
+        <button type="button" class="top-tab active" data-tab="lines" onclick="switchTab('lines')">회선 목록</button>
+        <button type="button" class="top-tab" data-tab="alerts" onclick="switchTab('alerts')">D-Day 알림 <span id="topAlertBadge" class="badge b-rose hidden">0</span></button>
+        <button type="button" class="top-tab" data-tab="gallery" onclick="switchTab('gallery')">캡쳐 보관함 <span id="topCapBadge" class="badge b-blue">0</span></button>
+        <button type="button" class="top-tab" data-tab="settings" onclick="switchTab('settings')">설정/백업</button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- TAB: 회선 목록 -->
+      <section id="tab-lines" class="tab-panel">
+        <div id="kpiGrid" class="kpi-grid"></div>
+
+        <div class="card toolbar">
+          <div class="toolbar-row">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input id="searchInput" type="search" class="input" placeholder="별명, 번호, 통신사, 요금제, 메모 검색..." oninput="renderLines()" />
+            </div>
+            <select id="ownerFilter" class="select" style="width:auto;min-width:110px;" onchange="renderLines()">
+              <option value="ALL">전체 명의자</option>
+            </select>
+            <select id="sortSelect" class="select" style="width:auto;min-width:140px;" onchange="renderLines()">
+              <option value="dday">일정 임박순</option>
+              <option value="profitDesc">순손익 높은순</option>
+              <option value="recent">최근 수정순</option>
+              <option value="activatedDesc">개통일 최신순</option>
+            </select>
+            <div class="desktop-only" style="display:flex;gap:4px;">
+              <button type="button" id="vCardBtn" class="btn btn-sm btn-primary" onclick="setViewMode('card')">카드형</button>
+              <button type="button" id="vTableBtn" class="btn btn-sm" onclick="setViewMode('table')">테이블형</button>
+            </div>
+          </div>
+          <div class="chips" id="filterChips"></div>
+        </div>
+
+        <div id="linesCards" class="lines-grid"></div>
+        <div id="linesTableWrap" class="card table-wrap hidden">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>별명 / 번호</th>
+                <th>통신사 / 망</th>
+                <th>상태 / 이동가능</th>
+                <th class="t-right">요금 납부</th>
+                <th class="t-right">사은품(수령/전체)</th>
+                <th>부가서비스</th>
+                <th class="t-right">기기판매가</th>
+                <th class="t-right">순손익(확정)</th>
+                <th class="t-center">캡쳐</th>
+                <th class="t-center">관리</th>
+              </tr>
+            </thead>
+            <tbody id="linesTableBody"></tbody>
+          </table>
+        </div>
+        <div id="linesEmpty" class="empty-box hidden">
+          <div style="font-weight:700;color:var(--text);margin-bottom:8px;">표시할 회선이 없습니다.</div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="openLineModal()">+ 새 회선 등록</button>
+        </div>
+      </section>
+
+      <!-- TAB: D-Day 알림 -->
+      <section id="tab-alerts" class="tab-panel hidden">
+        <div class="card toolbar" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:16px;font-weight:800;">D-Day 알림</div>
+            <div style="font-size:12px;color:var(--muted);">부가서비스 해지 예정일 · 사은품 수령 예정일 · 3개월 번호이동 제한 해제일</div>
+          </div>
+          <div class="chips" id="alertChips"></div>
+        </div>
+        <div id="alertsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
+      <!-- TAB: 캡쳐 보관함 -->
+      <section id="tab-gallery" class="tab-panel hidden">
+        <div class="card toolbar">
+          <div class="toolbar-row" style="justify-content:space-between;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">캡쳐 보관함</div>
+              <div id="gallerySub" style="font-size:12px;color:var(--muted);">총 0장</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openQuickCapModal()">+ 캡쳐 추가</button>
+          </div>
+          <div class="toolbar-row">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input id="gallerySearch" type="search" class="input" placeholder="제목, 메모 검색..." oninput="renderGallery()" />
+            </div>
+            <select id="galleryLineFilter" class="select" style="width:auto;min-width:150px;" onchange="renderGallery()">
+              <option value="ALL">전체 회선</option>
+            </select>
+          </div>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+        <div id="galleryEmpty" class="empty-box hidden">보관된 캡쳐본이 없습니다.</div>
+      </section>
+
+      <!-- TAB: 설정/백업 -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div style="display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto;">
+          <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div>
+                <div style="font-size:15px;font-weight:800;">연결 및 동기화 상태</div>
+                <div id="settingsStatus" style="font-size:12px;color:var(--muted);margin-top:2px;">-</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" onclick="syncNow()">지금 동기화</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid #f1f5f9;">
+              <button type="button" class="btn btn-sm" id="copyKeyBtn" onclick="copyConnKey()">연결 키(LMKEY1:) 복사</button>
+            </div>
+          </div>
+
+          <div class="card" id="pinCard" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:15px;font-weight:800;">앱 4자리 PIN 잠금</div>
+                <div id="pinStatus" style="font-size:12px;color:var(--muted);">꺼짐</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="lockNowBtn" onclick="showPinLock()" disabled>지금 잠그기</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="pinInput" type="password" inputmode="numeric" maxlength="4" class="input" style="max-width:130px;" placeholder="4자리 숫자" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="savePin()">설정/변경</button>
+              <button type="button" class="btn btn-sm btn-rose" onclick="clearPin()">해제</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:15px;font-weight:800;">CSV · JSON 백업 및 복원</div>
+            <div style="font-size:12px;color:var(--muted);">CSV는 UTF-8 BOM으로 저장되어 엑셀에서 한글이 깨지지 않습니다.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-sm" onclick="exportCsv()">CSV 내보내기</button>
+              <label class="btn btn-sm" style="cursor:pointer;">CSV 가져오기<input type="file" accept=".csv" class="hidden" onchange="importCsv(event)" /></label>
+              <button type="button" class="btn btn-sm btn-emerald" onclick="exportJson()">JSON 전체 백업</button>
+              <label class="btn btn-sm" style="cursor:pointer;">JSON 복원<input type="file" accept=".json,application/json" class="hidden" onchange="importJson(event)" /></label>
+            </div>
+          </div>
+
+          <div class="card" style="padding:16px;">
+            <div style="font-size:14px;font-weight:800;margin-bottom:8px;">연동 Google Sheets 시트 구성 (5개)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="badge b-blue">회선마스터</span>
+              <span class="badge b-blue">월별요금</span>
+              <span class="badge b-emerald">사은품</span>
+              <span class="badge b-rose">부가서비스</span>
+              <span class="badge b-slate">캡쳐본</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--rose-soft);border-color:#fecdd3;">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:#9f1239;">로그아웃 / 기기 데이터 전체 비우기</div>
+              <div style="font-size:12px;color:#be123c;">저장된 인증 정보, 로컬/세션 캐시, 이미지 캐시를 모두 삭제합니다.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="confirmLogout()">로그아웃</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Fixed Bottom Navigation -->
+    <nav class="bottom-tabs" role="tablist">
+      <button type="button" class="bot-tab active" data-tab="lines" onclick="switchTab('lines')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span>회선</span>
+      </button>
+      <button type="button" class="bot-tab" data-tab="alerts" onclick="switchTab('alerts')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>알림</span>
+        <span id="botAlertBadge" class="tab-badge-dot hidden">0</span>
+      </button>
+      <button type="button" class="bot-tab" data-tab="gallery" onclick="switchTab('gallery')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>캡쳐</span>
+      </button>
+      <button type="button" class="bot-tab" data-tab="settings" onclick="switchTab('settings')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== LINE MODAL ==================== -->
+  <div id="lineModal" class="modal-bg hidden" onclick="if(event.target.id==='lineModal') closeLineModal()">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div class="modal-title" id="lineModalTitle">회선 등록</div>
+        <button type="button" class="btn btn-sm btn-icon" onclick="closeLineModal()">✕</button>
+      </div>
+      <form id="lineForm" onsubmit="submitLineForm(event)" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="modal-body">
+          <div class="sticky-calc tabular">
+            <div style="font-size:12px;"><span style="color:var(--muted);">확정 순손익(수령):</span> <strong id="calcConfirmed" style="font-size:14px;">0원</strong></div>
+            <div style="font-size:12px;"><span style="color:var(--muted);">예상 순손익(전체):</span> <strong id="calcExpected" style="font-size:14px;">0원</strong></div>
+          </div>
+
+          <div class="form-wrap">
+            <input type="hidden" id="fId" />
+
+            <div class="f-sec">
+              <div class="f-head"><span class="f-title">1. 기본 정보</span></div>
+              <div class="g3">
+                <div><label class="label">별명 *</label><input id="fAlias" class="input" required placeholder="예: 메인폰 (SKT)" /></div>
+                <div><label class="label">전화번호 *</label><input id="fPhone" class="input tabular" required inputmode="tel" placeholder="010-1234-5678" /></div>
+                <div><label class="label">명의자</label><input id="fOwner" class="input" placeholder="예: 본인" /></div>
+              </div>
+              <div class="g3">
+                <div><label class="label">사용 기기</label><input id="fDevice" class="input" placeholder="예: 갤럭시 S26+" /></div>
+                <div><label class="label">SIM 유형</label><select id="fSimType" class="select"><option value="USIM">USIM</option><option value="eSIM">eSIM</option></select></div>
+                <div><label class="label">상태</label><select id="fStatus" class="select"><option value="사용중">사용중</option><option value="일시정지">일시정지</option><option value="해지완료">해지완료</option></select></div>
+              </div>
+            </div>
+
+            <div class="f-sec">
+              <div class="f-head"><span class="f-title">2. 통신사 · 요금 · 결제</span></div>
+              <div class="g3">
+                <div><label class="label">통신사 *</label><input id="fCarrier" class="input" required placeholder="예: SKT, KT M모바일" /></div>
+                <div>
+                  <label class="label">망 구분</label>
+                  <select id="fNetwork" class="select">
+                    <option value="SKT">SKT</option>
+                    <option value="KT">KT</option>
+                    <option value="LG U+">LG U+</option>
+                    <option value="알뜰폰(기타)">알뜰폰(기타)</option>
+                  </select>
+                </div>
+                <div><label class="label">요금제명</label><input id="fPlanName" class="input" placeholder="예: 모두다 맘껏 11GB+" /></div>
+              </div>
+              <div class="g3">
+                <div><label class="label">기본 월 요금(원)</label><input id="fBaseFee" type="number" inputmode="numeric" min="0" class="input tabular" value="0" /></div>
+                <div><label class="label">결제수단</label><input id="fPayMethod" class="input" placeholder="예: 신한카드" /></div>
+                <div><label class="label">기기판매가격(원)</label><input id="fSalePrice" type="number" inputmode="numeric" min="0" class="input tabular" value="0" oninput="updateLiveCalc()" /></div>
+              </div>
+            </div>
+
+            <div class="f-sec">
+              <div class="f-head"><span class="f-title">3. 개통일 · 의무유지일수</span></div>
+              <div class="g2">
+                <div>
+                  <label class="label">개통/번호이동일 *</label>
+                  <input id="fActivatedAt" type="date" class="input tabular" required onchange="updateHoldPreview()" />
+                  <div id="holdPreview" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+                </div>
+                <div>
+                  <label class="label">의무유지일수 (기본 93일)</label>
+                  <input id="fMinHoldDays" type="number" inputmode="numeric" min="0" class="input tabular" value="93" oninput="updateHoldPreview()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="f-sec">
+              <div class="f-head">
+                <span class="f-title">4. 월별 요금 납부 내역</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" onclick="addNextMonthPayment()">+ 기본 요금으로 다음 달 추가</button>
+                  <button type="button" class="btn btn-sm" onclick="addPaymentRow()">+ 납부 추가</button>
+                </div>
+              </div>
+              <div id="mPayments" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <div class="f-sec">
+              <div class="f-head">
+                <span class="f-title">5. 사은품 내역</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" onclick="addNextMonthGift()">+ 다음 달 사은품 추가</button>
+                  <button type="button" class="btn btn-sm" onclick="addGiftRow()">+ 사은품 추가</button>
+                </div>
+              </div>
+              <div id="mGifts" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <div class="f-sec">
+              <div class="f-head">
+                <span class="f-title">6. 부가서비스</span>
+                <button type="button" class="btn btn-sm" onclick="addAddonRow()">+ 부가서비스 추가</button>
+              </div>
+              <div id="mAddons" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <div class="f-sec">
+              <div class="f-head">
+                <span class="f-title">7. 캡쳐본 첨부</span>
+                <span id="mImgCount" class="badge b-blue">0장</span>
+              </div>
+              <div id="mDropzone" class="dropzone">
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  이미지 파일 선택 (다중)
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleModalImages(event)" />
+                </label>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;">드래그 앤 드롭 / Ctrl+V 붙여넣기 · 자동 압축(최대 1280px, JPEG 0.78)</div>
+              </div>
+              <div id="mImages" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <div class="f-sec">
+              <div class="f-head"><span class="f-title">8. 메모</span></div>
+              <textarea id="fMemo" class="textarea" placeholder="회선 관련 메모를 입력하세요."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeLineModal()">취소</button>
+          <button type="submit" class="btn btn-primary" id="saveLineBtn">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== QUICK CAPTURE MODAL ==================== -->
+  <div id="quickCapModal" class="modal-bg hidden" onclick="if(event.target.id==='quickCapModal') closeQuickCapModal()">
+    <div class="modal-panel" style="max-width:460px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div class="modal-title">캡쳐 추가</div>
+        <button type="button" class="btn btn-sm btn-icon" onclick="closeQuickCapModal()">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <div><label class="label">대상 회선</label><select id="qcLineId" class="select"></select></div>
+        <div><label class="label">제목</label><input id="qcTitle" class="input" placeholder="예: 사은품 3개월 지급표" /></div>
+        <div><label class="label">메모</label><input id="qcNote" class="input" placeholder="핵심 조건 요약" /></div>
+        <div id="qcDropzone" class="dropzone">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            이미지 파일 선택 (다중)
+            <input type="file" accept="image/*" multiple class="hidden" onchange="handleQuickCapFiles(event)" />
+          </label>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">드래그 앤 드롭 또는 Ctrl+V</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOVE/CANCEL CHECKLIST MODAL ==================== -->
+  <div id="checklistModal" class="modal-bg hidden" onclick="if(event.target.id==='checklistModal') closeChecklistModal()">
+    <div class="modal-panel" style="max-width:540px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div class="modal-title" id="checklistTitle">이동·해지 전 체크리스트</div>
+        <button type="button" class="btn btn-sm btn-icon" onclick="closeChecklistModal()">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div style="padding:10px 12px;border-radius:10px;background:var(--amber-soft);border:1px solid #fde68a;font-size:12px;color:#92400e;">
+          <strong>번호이동 신청 가능 시간:</strong> 10:00 ~ 20:00 (일요일·명절 당일 전산 휴무)
+        </div>
+        <div id="checklistBody" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" onclick="closeChecklistModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX ==================== -->
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lb-top">
+      <div style="min-width:0;">
+        <div id="lbTitle" style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">제목</div>
+        <div id="lbMeta" style="font-size:11px;color:#94a3b8;">-</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="lb-btn" onclick="lbZoom(-0.25)">-</button>
+        <button type="button" class="lb-btn tabular" id="lbScaleBtn" onclick="lbReset()">맞춤</button>
+        <button type="button" class="lb-btn" onclick="lbZoom(0.25)">+</button>
+        <button type="button" class="lb-btn" onclick="lbSetScale(1)">100%</button>
+        <button type="button" class="lb-btn" onclick="closeLightbox()">닫기</button>
+      </div>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <button type="button" class="lb-nav lb-prev" onclick="lbNav(-1)">‹</button>
+      <div id="lbSpin" class="spinner hidden" style="position:absolute;"></div>
+      <img id="lbImg" src="" alt="캡쳐본" draggable="false" />
+      <button type="button" class="lb-nav lb-next" onclick="lbNav(1)">›</button>
+    </div>
+    <div class="lb-bot">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div id="lbNote" style="font-size:12px;color:#cbd5e1;">메모 없음</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="lb-btn" onclick="lbDownload()">다운로드</button>
+          <button type="button" class="lb-btn" style="background:rgba(225,29,72,0.85);border-color:#e11d48;" onclick="lbDelete()">삭제</button>
+        </div>
+      </div>
+      <div class="lb-strip" id="lbStrip"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PIN LOCK OVERLAY ==================== -->
+  <div id="pinOverlay" class="login-wrap hidden" style="position:fixed;inset:0;z-index:100;background:rgba(15,23,42,0.92);">
+    <div class="login-card" style="max-width:320px;text-align:center;">
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px;">앱 PIN 잠금</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">4자리 PIN을 입력하세요.</div>
+      <input id="pinUnlock" type="password" inputmode="numeric" maxlength="4" class="input tabular" style="text-align:center;font-size:24px;letter-spacing:0.5em;font-weight:800;" placeholder="••••" onkeydown="if(event.key==='Enter') unlockPin()" />
+      <div id="pinErr" style="font-size:12px;color:var(--rose);margin:8px 0;min-height:18px;"></div>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="unlockPin()">잠금 해제</button>
+    </div>
+  </div>
+
+  <!-- ==================== GENERIC DIALOG (CONFIRM / CONFLICT) ==================== -->
+  <div id="dialogModal" class="modal-bg hidden" style="z-index:110;">
+    <div class="modal-panel" style="max-width:420px;">
+      <div class="modal-head"><div class="modal-title" id="dlgTitle">확인</div></div>
+      <div class="modal-body" id="dlgBody" style="padding:16px;font-size:13px;color:#334155;line-height:1.55;"></div>
+      <div class="modal-foot" id="dlgFoot"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script>
+    const CONFIG = {
+      APP_NAME: '회선 매니저',
+      APP_VERSION: '5.1',
+      DEFAULT_API_URL: '', // Users can paste their Apps Script /exec URL here for password-only login, or leave blank for URL+password / LMKEY1 connection key login
+      MAX_IMAGE_WIDTH: 1280,
+      IMAGE_QUALITY: 0.78,
+      KEY_PREFIX: 'LMKEY1:'
+    };
+
+    const STORE_KEYS = {
+      AUTH: 'lm51_auth',
+      SESSION_AUTH: 'lm51_session_auth',
+      DATA_CACHE: 'lm51_lines_cache',
+      SYNC_TIME: 'lm51_last_sync',
+      PIN: 'lm51_pin',
+      CLIENT_ID: 'lm51_client_id'
+    };
+
+    const IDB_NAME = 'LineManagerImgCache';
+    const IDB_STORE = 'images';
+
+    const state = {
+      mode: 'none', // 'persistent' | 'session' | 'demo'
+      auth: null,   // { apiUrl, token }
+      clientId: '',
+      lines: [],
+      lastSyncAt: 0,
+      lastSyncIso: '',
+      activeTab: 'lines',
+      viewMode: window.innerWidth > 768 ? 'table' : 'card',
+      filterChip: 'ALL',
+      alertChip: 'ALL',
+      masked: true,
+      loginTab: 'url',
+      memImages: new Map(),
+      modalLineId: '',
+      modalOriginalUpdatedAt: '',
+      mPayments: [],
+      mGifts: [],
+      mAddons: [],
+      mImages: [],
+      mQueuedUploads: [], // { tempId, title, mimeType, base64, note, createdAt, origSize, newSize }
+      galleryItems: [],
+      lb: { items: [], idx: 0, scale: 1, tx: 0, ty: 0, dragging: false, sx: 0, sy: 0, pinchDist: 0, pinchScale: 1, swipeX: 0, lastTap: 0 }
+    };
+
+    // =========================================================================
+    // HELPERS (XSS-safe escaping, dates, IDs, key encoding)
+    // =========================================================================
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+    function genId(prefix) { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
+    function getToday() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function fmtDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function parseDate(s) {
+      if (!s || typeof s !== 'string') return null;
+      const p = s.split('-');
+      if (p.length !== 3) return null;
+      const y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+      return (y && m && d) ? new Date(y, m - 1, d) : null;
+    }
+    function addDays(dateStr, days) {
+      const d = parseDate(dateStr);
+      if (!d) return '';
+      d.setDate(d.getDate() + Number(days || 0));
+      return fmtDate(d);
+    }
+    function addMonthsClamped(dateStr, months) {
+      const d = parseDate(dateStr);
+      if (!d) return '';
+      const target = new Date(d.getFullYear(), d.getMonth() + Number(months || 0), 1);
+      const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+      return fmtDate(new Date(target.getFullYear(), target.getMonth(), Math.min(d.getDate(), last)));
+    }
+    function diffDays(dateStr) {
+      const d = parseDate(dateStr);
+      return d ? Math.round((d - getToday()) / 86400000) : null;
+    }
+    function maskPhone(p) {
+      if (!state.masked) return p;
+      const s = String(p || '');
+      const m = s.split('-');
+      if (m.length === 3) return `${m[0]}-****-${m[2]}`;
+      return s.replace(/(\d{3})\d{3,4}(\d{4})/, '$1-****-$2');
+    }
+    function getClientId() {
+      let id = localStorage.getItem(STORE_KEYS.CLIENT_ID) || sessionStorage.getItem(STORE_KEYS.CLIENT_ID);
+      if (!id) {
+        id = genId('cli');
+        try { localStorage.setItem(STORE_KEYS.CLIENT_ID, id); } catch (_) { sessionStorage.setItem(STORE_KEYS.CLIENT_ID, id); }
+      }
+      return id;
+    }
+    function encodeKey(apiUrl, token) {
+      const raw = JSON.stringify({ u: apiUrl, t: token });
+      const b64 = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return CONFIG.KEY_PREFIX + b64;
+    }
+    function decodeKey(str) {
+      const s = String(str || '').trim();
+      if (!s.startsWith(CONFIG.KEY_PREFIX)) return null;
+      try {
+        let b64 = s.slice(CONFIG.KEY_PREFIX.length).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (obj && obj.u && obj.t) return { apiUrl: String(obj.u).trim(), token: String(obj.t).trim() };
+      } catch (_) {}
+      return null;
+    }
+
+    function toast(msg, type = 'ok') {
+      const c = document.getElementById('toasts');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      const dot = type === 'err' ? '#fb7185' : (type === 'warn' ? '#fbbf24' : '#34d399');
+      el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${dot};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 2800);
+    }
+
+    function openDialog(title, html, buttons) {
+      document.getElementById('dlgTitle').textContent = title;
+      document.getElementById('dlgBody').innerHTML = html;
+      const foot = document.getElementById('dlgFoot');
+      foot.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn ${b.cls || ''}`;
+        btn.textContent = b.label;
+        btn.onclick = () => { closeDialog(); if (b.onClick) b.onClick(); };
+        foot.appendChild(btn);
+      });
+      document.getElementById('dialogModal').classList.remove('hidden');
+    }
+    function closeDialog() { document.getElementById('dialogModal').classList.add('hidden'); }
+
+    // =========================================================================
+    // IMAGE CACHE (IndexedDB for persistent/demo, memory Map for session)
+    // =========================================================================
+    const ImgCache = {
+      db: null,
+      async open() {
+        if (this.db) return true;
+        try {
+          if (!window.indexedDB) return false;
+          await new Promise((res, rej) => {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+            };
+            req.onsuccess = (e) => { this.db = e.target.result; res(); };
+            req.onerror = () => rej(req.error);
+          });
+          return true;
+        } catch (_) { return false; }
+      },
+      async set(key, dataUrl) {
+        if (!key || !dataUrl) return;
+        state.memImages.set(key, dataUrl);
+        if (state.mode === 'session') return;
+        if (!(await this.open())) return;
+        try {
+          this.db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(dataUrl, key);
+        } catch (_) {}
+      },
+      async get(key) {
+        if (!key) return '';
+        if (state.memImages.has(key)) return state.memImages.get(key);
+        if (state.mode === 'session') return '';
+        if (!(await this.open())) return '';
+        return new Promise((res) => {
+          try {
+            const req = this.db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => {
+              if (req.result) state.memImages.set(key, req.result);
+              res(req.result || '');
+            };
+            req.onerror = () => res('');
+          } catch (_) { res(''); }
+        });
+      },
+      async del(key) {
+        if (!key) return;
+        state.memImages.delete(key);
+        if (!(await this.open())) return;
+        try {
+          this.db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).delete(key);
+        } catch (_) {}
+      },
+      async clear() {
+        state.memImages.clear();
+        if (!(await this.open())) return;
+        try {
+          this.db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).clear();
+        } catch (_) {}
+      }
+    };
+
+    // =========================================================================
+    // API CLIENT (exact 8 actions, text/plain POST, never token in URL)
+    // =========================================================================
+    async function apiPost(payload, authOverride = null) {
+      const auth = authOverride || state.auth;
+      if (!auth || !auth.apiUrl || !auth.token) throw new Error('인증 정보가 없습니다.');
+      const res = await fetch(auth.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify({ ...payload, token: auth.token, clientId: state.clientId })
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (_) {
+        const e = new Error('서버 응답을 해석할 수 없습니다. Apps Script URL을 확인하세요.');
+        e.code = 'SERVER_ERROR';
+        throw e;
+      }
+      if (!data.ok) {
+        const e = new Error(data.message || data.code || '요청 실패');
+        e.code = data.code || 'SERVER_ERROR';
+        e.data = data;
+        throw e;
+      }
+      return data;
+    }
+
+    function friendlyError(err) {
+      switch (err.code) {
+        case 'UNAUTHORIZED': return err.message || '비밀번호(토큰)가 올바르지 않습니다.';
+        case 'LOCKED': return err.message || '비밀번호 5회 오입력으로 10분간 잠겼습니다. 잠시 후 다시 시도하세요.';
+        case 'CONFLICT': return err.message || '다른 기기에서 먼저 수정된 데이터가 있습니다.';
+        case 'NOT_FOUND': return err.message || '요청한 항목을 찾을 수 없습니다.';
+        case 'BAD_REQUEST': return err.message || '잘못된 요청입니다.';
+        default: return err.message || '서버 오류가 발생했습니다.';
+      }
+    }
+
+    function setSyncBadge(text, cls = 'b-slate') {
+      const el = document.getElementById('syncBadge');
+      el.textContent = text;
+      el.className = `badge ${cls}`;
+    }
+
+    // =========================================================================
+    // IMAGE COMPRESSION & DEMO SAMPLE DATA
+    // =========================================================================
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일 읽기 실패'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('이미지 로드 실패'));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > CONFIG.MAX_IMAGE_WIDTH) {
+              const ratio = CONFIG.MAX_IMAGE_WIDTH / w;
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', CONFIG.IMAGE_QUALITY);
+            const raw = dataUrl.split(',')[1] || '';
+            resolve({
+              dataUrl,
+              base64: raw,
+              mimeType: 'image/jpeg',
+              origSize: file.size || 0,
+              size: Math.round((raw.length * 3) / 4)
+            });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function makeSampleCanvas(kind) {
+      const c = document.createElement('canvas');
+      c.width = 960; c.height = 560;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 960, 560);
+      const spec = kind === 1
+        ? { color: '#059669', bg: '#ecfdf5', title: '사은품 3개월 분할 지급표', sub: '네이버페이 총 90,000원 (30,000원 × 3회)', rows: ['1회차 (익월 25일): 30,000원 지급', '2회차 (2개월차 25일): 30,000원 지급', '3회차 (3개월차 25일): 30,000원 지급', '유의: 지급 완료 전 해지·일시정지·번호이동 금지'] }
+        : kind === 2
+        ? { color: '#e11d48', bg: '#fff1f2', title: '부가서비스 해지 안내', sub: '컬러링 / 데이터안심옵션 무료기간 종료 전 해지', rows: ['1. 통신사 공식 앱 → MY → 부가서비스 조회', '2. 대상 항목 선택 후 [해지] 버튼 클릭', '3. 고객센터 연결 시 휴대폰에서 114 (무료)', '4. 해지 완료 후 회선 매니저 앱에서 체크'] }
+        : { color: '#2563eb', bg: '#eff6ff', title: '개통 조건 요약서', sub: '번호이동 의무유지 · 가입제한서비스 안내', rows: ['1. 번호이동 제한: 개통일 + 93일(약 3개월)', '2. 번호이동 신청 가능 시간: 10:00 ~ 20:00', '3. 가입제한서비스: 2026-11-20 시행 기본 제공', '4. 이동 전 통신사 앱에서 해제 여부 필수 확인'] };
+      ctx.fillStyle = spec.color;
+      ctx.fillRect(0, 0, 960, 94);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 30px Pretendard, sans-serif';
+      ctx.fillText(spec.title, 40, 48);
+      ctx.font = '18px Pretendard, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillText(spec.sub, 40, 76);
+      ctx.fillStyle = spec.bg;
+      ctx.fillRect(40, 126, 880, 310);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(40, 126, 880, 310);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 22px Pretendard, sans-serif';
+      spec.rows.forEach((r, i) => ctx.fillText(r, 70, 194 + i * 58));
+      ctx.fillStyle = '#64748b';
+      ctx.font = '15px Pretendard, sans-serif';
+      ctx.fillText(`샘플 캡쳐본 · ${fmtDate(getToday())} · 회선 매니저 v5.1`, 40, 504);
+      return c.toDataURL('image/jpeg', 0.8);
+    }
+
+    async function buildDemoData() {
+      const d = (offset) => { const x = getToday(); x.setDate(x.getDate() + offset); return fmtDate(x); };
+      const nowIso = new Date().toISOString();
+      const s1 = makeSampleCanvas(1), s2 = makeSampleCanvas(2), s3 = makeSampleCanvas(3);
+      await ImgCache.set('demo_img_1', s1);
+      await ImgCache.set('demo_img_2', s2);
+      await ImgCache.set('demo_img_3', s3);
+
+      return [
+        {
+          id: 'line_demo_1', alias: '메인폰 (SKT 번이)', phone: '010-2345-6789', owner: '본인',
+          device: '갤럭시 S26+', simType: 'eSIM', carrier: 'SKT', network: 'SKT',
+          planName: '5GX 프라임', baseFee: 89000, paymentMethod: '신한카드',
+          activatedAt: d(-60), minHoldDays: 93, status: '사용중', deviceSalePrice: 0,
+          memo: '매월 25일 분할 사은품 확인', updatedAt: nowIso,
+          payments: [
+            { id: 'pay_1', date: d(-30), amount: 89000, note: '1회차' },
+            { id: 'pay_2', date: d(-1), amount: 89000, note: '2회차' }
+          ],
+          gifts: [
+            { id: 'gift_1', name: '네이버페이 포인트', amount: 30000, date: d(-25), received: true, note: '1회차' },
+            { id: 'gift_2', name: '네이버페이 포인트', amount: 30000, date: d(3), received: false, note: '2회차 예정' },
+            { id: 'gift_3', name: '네이버페이 포인트', amount: 30000, date: d(33), received: false, note: '3회차 예정' }
+          ],
+          addons: [
+            { id: 'addon_1', name: '컬러링', fee: 990, cancelDate: d(1), cancelled: false, note: 'D-1 해지 필수' },
+            { id: 'addon_2', name: '캐치콜', fee: 550, cancelDate: d(-12), cancelled: true, note: '해지 완료' }
+          ],
+          images: [
+            { id: 'img_1', driveFileId: 'demo_img_1', title: '사은품 3개월 분할 지급표', mimeType: 'image/jpeg', size: 64200, createdAt: nowIso, note: '지급 전 해지 금지' },
+            { id: 'img_2', driveFileId: 'demo_img_2', title: '부가서비스 해지 안내', mimeType: 'image/jpeg', size: 58300, createdAt: nowIso, note: '컬러링 1일 전' }
+          ]
+        },
+        {
+          id: 'line_demo_2', alias: '서브1 (KT 알뜰)', phone: '010-8765-4321', owner: '본인',
+          device: '아이폰 16', simType: 'USIM', carrier: 'KT M모바일', network: 'KT',
+          planName: '모두다 맘껏 11GB+', baseFee: 33000, paymentMethod: 'KB국민카드',
+          activatedAt: d(-40), minHoldDays: 93, status: '사용중', deviceSalePrice: 650000,
+          memo: '단말 미개봉 판매 완료', updatedAt: nowIso,
+          payments: [{ id: 'pay_21', date: d(-10), amount: 33000, note: '1회차' }],
+          gifts: [{ id: 'gift_21', name: '개통 캐시백', amount: 120000, date: d(7), received: false, note: '입금 예정' }],
+          addons: [{ id: 'addon_21', name: '데이터안심옵션', fee: 5500, cancelDate: d(3), cancelled: false, note: 'D-3 해지' }],
+          images: [{ id: 'img_3', driveFileId: 'demo_img_3', title: '개통 조건 요약서', mimeType: 'image/jpeg', size: 54000, createdAt: nowIso, note: '의무유지 93일' }]
+        },
+        {
+          id: 'line_demo_3', alias: '가족 서브 (LGU+)', phone: '010-5544-3322', owner: '배우자',
+          device: '갤럭시 S25', simType: 'eSIM', carrier: '이야기모바일', network: 'LG U+',
+          planName: '이야기 데이터 7GB+', baseFee: 19800, paymentMethod: '현대카드',
+          activatedAt: d(-120), minHoldDays: 93, status: '사용중', deviceSalePrice: 380000,
+          memo: '번호이동 가능 상태', updatedAt: nowIso,
+          payments: [
+            { id: 'pay_31', date: d(-60), amount: 19800, note: '' },
+            { id: 'pay_32', date: d(-30), amount: 19800, note: '' }
+          ],
+          gifts: [{ id: 'gift_31', name: '신세계 상품권', amount: 50000, date: d(-25), received: true, note: '수령' }],
+          addons: [],
+          images: []
+        },
+        {
+          id: 'line_demo_4', alias: '데이터용 (알뜰)', phone: '010-3322-1100', owner: '본인',
+          device: '아이플레이 50 미니', simType: 'USIM', carrier: '티플러스', network: '알뜰폰(기타)',
+          planName: '데이터 10GB', baseFee: 11000, paymentMethod: '우리카드',
+          activatedAt: d(-85), minHoldDays: 93, status: '사용중', deviceSalePrice: 0,
+          memo: '태블릿 전용', updatedAt: nowIso,
+          payments: [{ id: 'pay_41', date: d(-20), amount: 11000, note: '' }],
+          gifts: [],
+          addons: [{ id: 'addon_41', name: '스팸차단 유료', fee: 1650, cancelDate: d(7), cancelled: false, note: 'D-7 해지' }],
+          images: []
+        },
+        {
+          id: 'line_demo_5', alias: '기존 회선 (해지)', phone: '010-9988-7766', owner: '배우자',
+          device: '갤럭시 S24', simType: 'USIM', carrier: 'LG U+', network: 'LG U+',
+          planName: '5G 라이트', baseFee: 55000, paymentMethod: '삼성카드',
+          activatedAt: d(-210), minHoldDays: 93, status: '해지완료', deviceSalePrice: 420000,
+          memo: '정산 완료 후 해지', updatedAt: nowIso,
+          payments: [{ id: 'pay_51', date: d(-180), amount: 55000, note: '' }],
+          gifts: [{ id: 'gift_51', name: '현금 지원', amount: 150000, date: d(-150), received: true, note: '' }],
+          addons: [],
+          images: []
+        }
+      ];
+    }
+
+    // =========================================================================
+    // LOGIN / LOGOUT / SESSION
+    // =========================================================================
+    function showLoginScreen() {
+      const hasDefault = Boolean(CONFIG.DEFAULT_API_URL && CONFIG.DEFAULT_API_URL.trim());
+      document.getElementById('loginDefaultBox').classList.toggle('hidden', !hasDefault);
+      document.getElementById('loginManualBox').classList.toggle('hidden', hasDefault);
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+    }
+    function setLoginTab(t) {
+      state.loginTab = t;
+      document.getElementById('lTabUrl').classList.toggle('active', t === 'url');
+      document.getElementById('lTabKey').classList.toggle('active', t === 'key');
+      document.getElementById('lPanelUrl').classList.toggle('hidden', t !== 'url');
+      document.getElementById('lPanelKey').classList.toggle('hidden', t !== 'key');
+    }
+    function togglePw(id, btn) {
+      const el = document.getElementById(id);
+      const pw = el.type === 'password';
+      el.type = pw ? 'text' : 'password';
+      btn.textContent = pw ? '숨김' : '보기';
+    }
+    function showLoginErr(msg) {
+      const box = document.getElementById('loginErr');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    async function submitLogin() {
+      document.getElementById('loginErr').classList.add('hidden');
+      const remember = document.getElementById('lRemember').checked;
+      let apiUrl = '', token = '';
+
+      if (CONFIG.DEFAULT_API_URL && CONFIG.DEFAULT_API_URL.trim()) {
+        const alt = document.getElementById('altConnKey').value.trim();
+        if (alt) {
+          const dec = decodeKey(alt);
+          if (!dec) { showLoginErr('올바른 연결 키(LMKEY1:...) 형식이 아닙니다.'); return; }
+          apiUrl = dec.apiUrl; token = dec.token;
+        } else {
+          apiUrl = CONFIG.DEFAULT_API_URL.trim();
+          token = document.getElementById('pwOnly').value.trim();
+        }
+      } else if (state.loginTab === 'key') {
+        const dec = decodeKey(document.getElementById('lConnKey').value.trim());
+        if (!dec) { showLoginErr('올바른 연결 키(LMKEY1:...) 형식이 아닙니다.'); return; }
+        apiUrl = dec.apiUrl; token = dec.token;
+      } else {
+        apiUrl = document.getElementById('lApiUrl').value.trim();
+        token = document.getElementById('lPw').value.trim();
+      }
+
+      if (!apiUrl || !token) { showLoginErr('URL과 비밀번호를 모두 입력하세요.'); return; }
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true; btn.textContent = '연결 확인 중...';
+      try {
+        await apiPost({ action: 'ping' }, { apiUrl, token });
+        state.auth = { apiUrl, token };
+        state.mode = remember ? 'persistent' : 'session';
+        if (remember) {
+          localStorage.setItem(STORE_KEYS.AUTH, JSON.stringify(state.auth));
+          sessionStorage.removeItem(STORE_KEYS.SESSION_AUTH);
+        } else {
+          sessionStorage.setItem(STORE_KEYS.SESSION_AUTH, JSON.stringify(state.auth));
+          localStorage.removeItem(STORE_KEYS.AUTH);
+        }
+        enterApp();
+        await syncLoad(false);
+        toast(remember ? '로그인 완료 (영구 저장)' : '임시 접속 모드 시작');
+      } catch (err) {
+        showLoginErr(friendlyError(err));
+      } finally {
+        btn.disabled = false; btn.textContent = '접속';
+      }
+    }
+
+    async function enterDemoMode() {
+      state.mode = 'demo';
+      state.auth = null;
+      state.lines = await buildDemoData();
+      state.lastSyncAt = Date.now();
+      state.lastSyncIso = new Date().toISOString();
+      enterApp();
+      setSyncBadge('체험 모드', 'b-amber');
+      toast('샘플 데이터 5개와 캡쳐본 3장을 불러왔습니다.');
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      const mb = document.getElementById('modeBadge');
+      if (state.mode === 'session') { mb.textContent = '임시 접속 모드'; mb.className = 'badge b-amber'; mb.classList.remove('hidden'); }
+      else if (state.mode === 'demo') { mb.textContent = '체험 모드'; mb.className = 'badge b-amber'; mb.classList.remove('hidden'); }
+      else mb.classList.add('hidden');
+      if (state.mode === 'persistent' && localStorage.getItem(STORE_KEYS.PIN)) showPinLock();
+      renderAll();
+    }
+
+    function confirmLogout() {
+      openDialog('로그아웃 / 기기 데이터 비우기', '이 기기의 인증 정보, 로컬/세션 캐시, 이미지 캐시를 모두 삭제하고 로그인 화면으로 돌아갑니다.', [
+        { label: '취소' },
+        { label: '비우고 로그아웃', cls: 'btn-danger', onClick: async () => {
+          localStorage.removeItem(STORE_KEYS.AUTH);
+          localStorage.removeItem(STORE_KEYS.DATA_CACHE);
+          localStorage.removeItem(STORE_KEYS.SYNC_TIME);
+          sessionStorage.removeItem(STORE_KEYS.SESSION_AUTH);
+          await ImgCache.clear();
+          state.mode = 'none'; state.auth = null; state.lines = []; state.lastSyncIso = '';
+          showLoginScreen();
+          toast('로그아웃 및 캐시 삭제 완료');
+        }}
+      ]);
+    }
+
+    // =========================================================================
+    // SYNC & DATA
+    // =========================================================================
+    function cacheLinesLocally() {
+      if (state.mode !== 'persistent') return;
+      try {
+        localStorage.setItem(STORE_KEYS.DATA_CACHE, JSON.stringify(state.lines));
+        localStorage.setItem(STORE_KEYS.SYNC_TIME, state.lastSyncIso || new Date().toISOString());
+      } catch (_) {}
+    }
+
+    async function syncLoad(manual = false) {
+      if (state.mode === 'demo' || !state.auth) return;
+      setSyncBadge('동기화 중...', 'b-blue');
+      try {
+        const res = await apiPost({ action: 'load' });
+        state.lines = Array.isArray(res.lines) ? res.lines : [];
+        state.lastSyncAt = Date.now();
+        state.lastSyncIso = res.updatedAt || new Date().toISOString();
+        cacheLinesLocally();
+        setSyncBadge('동기화 완료', 'b-emerald');
+        renderAll();
+        if (manual) toast('최신 데이터를 불러왔습니다.');
+      } catch (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'LOCKED') {
+          toast(friendlyError(err), 'err');
+          showLoginScreen();
+          return;
+        }
+        setSyncBadge('오프라인/오류', 'b-amber');
+        if (manual) toast(friendlyError(err), 'err');
+      }
+    }
+    function syncNow() {
+      if (state.mode === 'demo') { toast('체험 모드에서는 동기화를 하지 않습니다.', 'warn'); return; }
+      syncLoad(true);
+    }
+
+    async function saveSingleLine(lineObj, expectedUpdatedAt, force = false) {
+      if (state.mode === 'demo') {
+        const updated = { ...lineObj, updatedAt: new Date().toISOString() };
+        const idx = state.lines.findIndex(x => x.id === updated.id);
+        if (idx >= 0) state.lines[idx] = updated; else state.lines.unshift(updated);
+        renderAll();
+        return { ok: true, line: updated };
+      }
+      setSyncBadge('저장 중...', 'b-blue');
+      try {
+        const res = await apiPost({
+          action: 'saveLine',
+          line: lineObj,
+          expectedUpdatedAt: expectedUpdatedAt || '',
+          force
+        });
+        const saved = res.line || { ...lineObj, updatedAt: res.updatedAt || new Date().toISOString() };
+        const idx = state.lines.findIndex(x => x.id === saved.id);
+        if (idx >= 0) state.lines[idx] = saved; else state.lines.unshift(saved);
+        state.lastSyncAt = Date.now();
+        state.lastSyncIso = res.updatedAt || saved.updatedAt;
+        cacheLinesLocally();
+        setSyncBadge('동기화 완료', 'b-emerald');
+        renderAll();
+        return { ok: true, line: saved };
+      } catch (err) {
+        setSyncBadge('저장 오류', 'b-rose');
+        if (err.code === 'CONFLICT') {
+          openDialog(
+            '데이터 충돌 감지',
+            `${esc(friendlyError(err))}<br/><br/>서버 버전(<code>${esc(err.data.currentUpdatedAt || '')}</code>)을 불러오거나, 내 내용으로 강제 덮어쓸 수 있습니다.`,
+            [
+              { label: '취소' },
+              { label: '서버 버전 불러오기', cls: 'btn-primary', onClick: () => syncLoad(true) },
+              { label: '강제 덮어쓰기', cls: 'btn-danger', onClick: () => saveSingleLine(lineObj, err.data.currentUpdatedAt, true) }
+            ]
+          );
+          return { ok: false, conflict: true };
+        }
+        toast(friendlyError(err), 'err');
+        return { ok: false };
+      }
+    }
+
+    // =========================================================================
+    // CALCULATIONS
+    // =========================================================================
+    function calcLine(l) {
+      const payments = l.payments || [];
+      const gifts = l.gifts || [];
+      const addons = l.addons || [];
+      const paidTotal = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const giftRecv = gifts.filter(g => g.received).reduce((s, g) => s + Number(g.amount || 0), 0);
+      const giftAll = gifts.reduce((s, g) => s + Number(g.amount || 0), 0);
+      const giftWaitCnt = gifts.filter(g => !g.received).length;
+      const addonWaitCnt = addons.filter(a => !a.cancelled).length;
+      const sale = Number(l.deviceSalePrice || 0);
+      const netConf = sale + giftRecv - paidTotal;
+      const netExp = sale + giftAll - paidTotal;
+      const holdDays = Number(l.minHoldDays ?? 93);
+      const portDate = l.activatedAt ? addDays(l.activatedAt, holdDays) : '';
+      const portDday = portDate ? diffDays(portDate) : null;
+      const portRestricted = portDday !== null && portDday > 0;
+      return { paidTotal, giftRecv, giftAll, giftWaitCnt, addonWaitCnt, sale, netConf, netExp, portDate, portDday, portRestricted };
+    }
+
+    function ddayBadge(days) {
+      if (days === null || days === undefined) return '';
+      if (days < 0) return `<span class="badge b-rose tabular">지연 D+${Math.abs(days)}</span>`;
+      if (days === 0) return `<span class="badge b-rose tabular" style="background:#e11d48;color:#fff;">D-Day</span>`;
+      if (days <= 7) return `<span class="badge b-amber tabular">D-${days}</span>`;
+      return `<span class="badge b-slate tabular">D-${days}</span>`;
+    }
+
+    function collectAlerts() {
+      const out = [];
+      state.lines.forEach(l => {
+        const c = calcLine(l);
+        if (l.status !== '해지완료') {
+          (l.addons || []).forEach(a => {
+            if (!a.cancelled && a.cancelDate) {
+              out.push({ kind: 'addon', label: '부가서비스 해지', lineId: l.id, itemId: a.id, alias: l.alias, title: `${a.name} (${won(a.fee)})`, date: a.cancelDate, dday: diffDays(a.cancelDate) });
+            }
+          });
+          if (c.portDate) {
+            out.push({ kind: 'port', label: '3개월 번호이동 제한', lineId: l.id, itemId: null, alias: l.alias, title: c.portRestricted ? '이동 제한 해제 예정' : '이동 가능', date: c.portDate, dday: c.portDday });
+          }
+        }
+        (l.gifts || []).forEach(g => {
+          if (!g.received && g.date) {
+            out.push({ kind: 'gift', label: '사은품 수령', lineId: l.id, itemId: g.id, alias: l.alias, title: `${g.name} (${won(g.amount)})`, date: g.date, dday: diffDays(g.date) });
+          }
+        });
+      });
+      return out.sort((a, b) => (a.dday ?? 9999) - (b.dday ?? 9999));
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderKPI();
+      renderOwnerFilter();
+      renderLines();
+      renderAlerts();
+      renderGallery();
+      renderSettings();
+      const urgent = collectAlerts().filter(a => a.kind !== 'port' && a.dday !== null && a.dday <= 7).length;
+      ['topAlertBadge', 'botAlertBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = urgent;
+        el.classList.toggle('hidden', urgent === 0);
+      });
+      document.getElementById('topCapBadge').textContent = state.lines.reduce((s, l) => s + (l.images || []).length, 0);
+    }
+
+    function renderKPI() {
+      const active = state.lines.filter(l => l.status === '사용중').length;
+      const curYm = fmtDate(getToday()).slice(0, 7);
+      let monthPaid = 0, totalPaid = 0, giftRecv = 0, giftAll = 0, giftWait = 0, netConf = 0, netExp = 0;
+      state.lines.forEach(l => {
+        const c = calcLine(l);
+        totalPaid += c.paidTotal;
+        monthPaid += (l.payments || []).filter(p => (p.date || '').startsWith(curYm)).reduce((s, p) => s + Number(p.amount || 0), 0);
+        giftRecv += c.giftRecv;
+        giftAll += c.giftAll;
+        giftWait += c.giftWaitCnt;
+        netConf += c.netConf;
+        netExp += c.netExp;
+      });
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">활성 회선 수</div>
+          <div class="kpi-val tabular">${active} / ${state.lines.length}</div>
+          <div class="kpi-sub">사용중 / 전체</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">이번 달 납부액 / 누계</div>
+          <div class="kpi-val tabular" style="color:var(--rose);">-${won(monthPaid)}</div>
+          <div class="kpi-sub tabular">총 납부 누계 -${won(totalPaid)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">사은품 합계 ${giftWait > 0 ? `<span class="badge b-amber">미수령 ${giftWait}</span>` : ''}</div>
+          <div class="kpi-val tabular" style="color:var(--emerald);">${won(giftRecv)}</div>
+          <div class="kpi-sub tabular">전체 예정 ${won(giftAll)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">최종 순손익 (확정)</div>
+          <div class="kpi-val tabular" style="color:${netConf >= 0 ? 'var(--emerald)' : 'var(--rose)'};">${netConf >= 0 ? '+' : '-'}${won(Math.abs(netConf))}</div>
+          <div class="kpi-sub tabular">예상 기준 ${netExp >= 0 ? '+' : '-'}${won(Math.abs(netExp))}</div>
+        </div>
+      `;
+    }
+
+    function renderOwnerFilter() {
+      const sel = document.getElementById('ownerFilter');
+      const prev = sel.value;
+      const owners = [...new Set(state.lines.map(l => l.owner).filter(Boolean))];
+      sel.innerHTML = `<option value="ALL">전체 명의자</option>` + owners.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+      if (owners.includes(prev)) sel.value = prev;
+    }
+
+    function renderFilterChips() {
+      const chips = [
+        { k: 'ALL', l: '전체' },
+        { k: '사용중', l: '사용중' },
+        { k: '해지완료', l: '해지완료' },
+        { k: 'SKT', l: 'SKT' },
+        { k: 'KT', l: 'KT' },
+        { k: 'LG U+', l: 'LG U+' },
+        { k: 'GIFT_WAIT', l: '미수령 사은품만' },
+        { k: 'ADDON_WAIT', l: '미해지 부가만' }
+      ];
+      document.getElementById('filterChips').innerHTML = chips.map(c =>
+        `<button type="button" class="chip ${state.filterChip === c.k ? 'active' : ''}" onclick="state.filterChip='${c.k}'; renderLines();">${c.l}</button>`
+      ).join('');
+    }
+
+    function getFilteredLines() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const owner = document.getElementById('ownerFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+      const arr = state.lines.filter(l => {
+        const c = calcLine(l);
+        if (owner !== 'ALL' && l.owner !== owner) return false;
+        if (state.filterChip === '사용중' && l.status !== '사용중') return false;
+        if (state.filterChip === '해지완료' && l.status !== '해지완료') return false;
+        if (['SKT', 'KT', 'LG U+'].includes(state.filterChip) && l.network !== state.filterChip) return false;
+        if (state.filterChip === 'GIFT_WAIT' && c.giftWaitCnt === 0) return false;
+        if (state.filterChip === 'ADDON_WAIT' && c.addonWaitCnt === 0) return false;
+        if (q) {
+          const hay = [l.alias, l.phone, l.owner, l.carrier, l.planName, l.device, l.memo].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      arr.sort((a, b) => {
+        const ca = calcLine(a), cb = calcLine(b);
+        if (sort === 'profitDesc') return cb.netConf - ca.netConf;
+        if (sort === 'recent') return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        if (sort === 'activatedDesc') return (b.activatedAt || '').localeCompare(a.activatedAt || '');
+        return (ca.portDday ?? 9999) - (cb.portDday ?? 9999);
+      });
+      return arr;
+    }
+
+    function setViewMode(m) {
+      state.viewMode = m;
+      document.getElementById('vCardBtn').className = `btn btn-sm ${m === 'card' ? 'btn-primary' : ''}`;
+      document.getElementById('vTableBtn').className = `btn btn-sm ${m === 'table' ? 'btn-primary' : ''}`;
+      renderLines();
+    }
+
+    function renderLines() {
+      renderFilterChips();
+      const list = getFilteredLines();
+      const cards = document.getElementById('linesCards');
+      const tblWrap = document.getElementById('linesTableWrap');
+      const empty = document.getElementById('linesEmpty');
+      if (!list.length) { cards.classList.add('hidden'); tblWrap.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      if (state.viewMode === 'table' && window.innerWidth > 768) {
+        cards.classList.add('hidden');
+        tblWrap.classList.remove('hidden');
+        document.getElementById('linesTableBody').innerHTML = list.map(l => {
+          const c = calcLine(l);
+          return `
+            <tr>
+              <td><div style="font-weight:700;">${esc(l.alias)}</div><div class="tabular" style="font-size:12px;color:var(--muted);">${esc(maskPhone(l.phone))}</div></td>
+              <td>${esc(l.carrier)} <span style="color:var(--muted);">(${esc(l.network)})</span></td>
+              <td><span class="badge ${l.status === '사용중' ? 'b-emerald' : 'b-slate'}">${esc(l.status)}</span> ${c.portRestricted ? `<span class="badge b-amber tabular">제한 D-${c.portDday}</span>` : '<span class="badge b-emerald">이동 가능</span>'}</td>
+              <td class="t-right tabular" style="color:var(--rose);font-weight:600;">-${won(c.paidTotal)}</td>
+              <td class="t-right tabular" style="color:var(--emerald);font-weight:600;">${won(c.giftRecv)}/${won(c.giftAll)}</td>
+              <td>${c.addonWaitCnt > 0 ? `<span class="badge b-rose">미해지 ${c.addonWaitCnt}</span>` : '<span style="color:var(--muted);font-size:12px;">없음</span>'}</td>
+              <td class="t-right tabular">${won(c.sale)}</td>
+              <td class="t-right tabular" style="font-weight:800;color:${c.netConf >= 0 ? 'var(--emerald)' : 'var(--rose)'};">${c.netConf >= 0 ? '+' : '-'}${won(Math.abs(c.netConf))}</td>
+              <td class="t-center"><button type="button" class="btn btn-sm" onclick="openLineLightbox('${esc(l.id)}',0)">${(l.images || []).length}장</button></td>
+              <td class="t-center" style="white-space:nowrap;">
+                <button type="button" class="btn btn-sm" onclick="openLineModal('${esc(l.id)}')">수정</button>
+                <button type="button" class="btn btn-sm" onclick="openChecklist('${esc(l.id)}')">체크</button>
+                <button type="button" class="btn btn-sm btn-rose" onclick="confirmDeleteLine('${esc(l.id)}')">삭제</button>
+              </td>
+            </tr>`;
+        }).join('');
+      } else {
+        tblWrap.classList.add('hidden');
+        cards.classList.remove('hidden');
+        cards.innerHTML = list.map(l => {
+          const c = calcLine(l);
+          const imgs = l.images || [];
+          return `
+            <article class="card line-card">
+              <div class="line-head">
+                <div class="line-title-row">
+                  <span class="badge ${l.status === '사용중' ? 'b-emerald' : (l.status === '일시정지' ? 'b-amber' : 'b-slate')}">${esc(l.status)}</span>
+                  <span class="line-alias">${esc(l.alias)}</span>
+                  <span class="badge b-slate">${esc(l.network)}</span>
+                </div>
+                <span class="badge ${c.portRestricted ? 'b-amber' : 'b-emerald'} tabular">${c.portRestricted ? `이동 D-${c.portDday}` : '이동 가능'}</span>
+              </div>
+              <div class="line-phone-row">
+                <span class="line-phone tabular">${esc(maskPhone(l.phone))}</span>
+                <span class="line-meta">${esc(l.carrier)} · ${esc(l.owner || '-')} · ${esc(l.simType || 'USIM')}</span>
+              </div>
+              <div class="profit-box ${c.netConf >= 0 ? 'pos' : 'neg'} tabular">
+                <div class="profit-cols">
+                  <div><span style="color:var(--muted);">기기판매가</span><strong>${won(c.sale)}</strong></div>
+                  <div><span style="color:var(--muted);">사은품(수령/전체)</span><strong style="color:var(--emerald);">${won(c.giftRecv)}/${won(c.giftAll)}</strong></div>
+                  <div><span style="color:var(--muted);">납부 누계</span><strong style="color:var(--rose);">-${won(c.paidTotal)}</strong></div>
+                </div>
+                <div class="profit-total">
+                  <span style="color:var(--muted);font-weight:700;">확정 순손익</span>
+                  <strong style="color:${c.netConf >= 0 ? 'var(--emerald)' : 'var(--rose)'};">${c.netConf >= 0 ? '+' : '-'}${won(Math.abs(c.netConf))}</strong>
+                </div>
+              </div>
+              ${(l.gifts || []).length ? `<div class="quick-list">${l.gifts.map(g => `
+                <label class="quick-item ${g.received ? 'done' : 'gift-wait'}">
+                  <input type="checkbox" ${g.received ? 'checked' : ''} onchange="quickToggleGift('${esc(l.id)}','${esc(g.id)}',this.checked)" />
+                  <span>${esc(g.name)} (${won(g.amount)})</span>
+                </label>`).join('')}</div>` : ''}
+              ${(l.addons || []).length ? `<div class="quick-list">${l.addons.map(a => `
+                <label class="quick-item ${a.cancelled ? 'done' : 'addon-wait'}">
+                  <input type="checkbox" ${a.cancelled ? 'checked' : ''} onchange="quickToggleAddon('${esc(l.id)}','${esc(a.id)}',this.checked)" />
+                  <span>${esc(a.name)}</span>
+                  ${!a.cancelled && a.cancelDate ? ddayBadge(diffDays(a.cancelDate)) : ''}
+                </label>`).join('')}</div>` : ''}
+              ${imgs.length ? `<div class="thumb-strip">${imgs.slice(0, 5).map((im, idx) => `
+                <button type="button" class="thumb-btn" onclick="openLineLightbox('${esc(l.id)}',${idx})">
+                  <img data-drive-id="${esc(im.driveFileId || im.id)}" alt="${esc(im.title)}" style="display:none;" />
+                  <div class="thumb-ph">캡쳐</div>
+                </button>`).join('')}</div>` : ''}
+              <div class="line-footer">
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm" onclick="openQuickCapModal('${esc(l.id)}')">+ 캡쳐</button>
+                  <button type="button" class="btn btn-sm" onclick="openChecklist('${esc(l.id)}')">체크리스트</button>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm btn-primary" onclick="openLineModal('${esc(l.id)}')">수정</button>
+                  <button type="button" class="btn btn-sm btn-rose" onclick="confirmDeleteLine('${esc(l.id)}')">삭제</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      }
+      hydrateImages();
+    }
+
+    function renderAlerts() {
+      const filters = [{ k: 'ALL', l: '전체' }, { k: 'addon', l: '부가서비스' }, { k: 'gift', l: '사은품' }, { k: 'port', l: '번호이동' }];
+      document.getElementById('alertChips').innerHTML = filters.map(f =>
+        `<button type="button" class="chip ${state.alertChip === f.k ? 'active' : ''}" onclick="state.alertChip='${f.k}'; renderAlerts();">${f.l}</button>`
+      ).join('');
+      const list = collectAlerts().filter(a => state.alertChip === 'ALL' || a.kind === state.alertChip);
+      const box = document.getElementById('alertsList');
+      if (!list.length) { box.innerHTML = `<div class="empty-box">예정된 알림이 없습니다.</div>`; return; }
+      box.innerHTML = list.map(a => `
+        <div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="badge b-slate">${esc(a.label)}</span>
+              <strong style="font-size:14px;">${esc(a.alias)}</strong>
+              ${a.kind === 'port' && a.dday <= 0 ? '<span class="badge b-emerald">이동 가능</span>' : ddayBadge(a.dday)}
+            </div>
+            <div class="tabular" style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(a.title)} · ${esc(a.date)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${a.kind === 'gift' ? `<button type="button" class="btn btn-sm btn-emerald" onclick="quickToggleGift('${esc(a.lineId)}','${esc(a.itemId)}',true)">수령 완료</button>` : ''}
+            ${a.kind === 'addon' ? `<button type="button" class="btn btn-sm btn-primary" onclick="quickToggleAddon('${esc(a.lineId)}','${esc(a.itemId)}',true)">해지 완료</button>` : ''}
+            <button type="button" class="btn btn-sm" onclick="openLineModal('${esc(a.lineId)}')">열기</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderGallery() {
+      const sel = document.getElementById('galleryLineFilter');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">전체 회선</option>` + state.lines.map(l => `<option value="${esc(l.id)}">${esc(l.alias)}</option>`).join('');
+      if (state.lines.some(l => l.id === prev)) sel.value = prev;
+      const q = (document.getElementById('gallerySearch').value || '').trim().toLowerCase();
+      const f = sel.value;
+      const items = [];
+      state.lines.forEach(l => {
+        if (f !== 'ALL' && l.id !== f) return;
+        (l.images || []).forEach(im => {
+          if (q && !`${l.alias} ${im.title} ${im.note}`.toLowerCase().includes(q)) return;
+          items.push({ lineId: l.id, alias: l.alias, image: im });
+        });
+      });
+      state.galleryItems = items;
+      document.getElementById('gallerySub').textContent = `총 ${items.length}장`;
+      const grid = document.getElementById('galleryGrid');
+      const empty = document.getElementById('galleryEmpty');
+      if (!items.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map((it, idx) => `
+        <div class="card gallery-card">
+          <button type="button" class="gallery-thumb" onclick="openLightbox(state.galleryItems, ${idx})">
+            <img data-drive-id="${esc(it.image.driveFileId || it.image.id)}" alt="${esc(it.image.title)}" style="display:none;" />
+            <div class="thumb-ph">로딩 중...</div>
+          </button>
+          <div class="gallery-body">
+            <div class="gallery-title">${esc(it.image.title || '캡쳐본')}</div>
+            <div class="gallery-meta"><span>${esc(it.alias)}</span><span class="tabular">${esc((it.image.createdAt || '').slice(0, 10))}</span></div>
+          </div>
+        </div>`).join('');
+      hydrateImages();
+    }
+
+    function renderSettings() {
+      const mLabel = state.mode === 'persistent' ? '영구 저장 (localStorage + IndexedDB)' : (state.mode === 'session' ? '임시 접속 모드 (sessionStorage + 메모리)' : '체험 모드 (샘플 데이터)');
+      const tLabel = state.lastSyncIso ? state.lastSyncIso.replace('T', ' ').slice(0, 19) : '-';
+      document.getElementById('settingsStatus').textContent = `${mLabel} · 마지막 동기화: ${tLabel}`;
+      document.getElementById('copyKeyBtn').disabled = !state.auth;
+      const pinOn = Boolean(localStorage.getItem(STORE_KEYS.PIN));
+      document.getElementById('pinCard').classList.toggle('hidden', state.mode === 'session');
+      document.getElementById('pinStatus').textContent = pinOn ? '켜짐 (4자리 PIN 보호 중)' : '꺼짐';
+      document.getElementById('lockNowBtn').disabled = !pinOn;
+    }
+
+    async function hydrateImages() {
+      const imgs = document.querySelectorAll('img[data-drive-id]');
+      for (const img of imgs) {
+        if (img.dataset.loaded === '1' || img.dataset.loaded === 'pending') continue;
+        const key = img.dataset.driveId;
+        const cached = await ImgCache.get(key);
+        if (cached) {
+          img.src = cached; img.style.display = 'block'; img.dataset.loaded = '1';
+          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+        } else if (state.mode !== 'demo' && state.auth && key && !key.startsWith('demo_')) {
+          img.dataset.loaded = 'pending';
+          apiPost({ action: 'getImage', driveFileId: key }).then(res => {
+            if (res.dataUrl) {
+              ImgCache.set(key, res.dataUrl);
+              img.src = res.dataUrl; img.style.display = 'block'; img.dataset.loaded = '1';
+              if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+            }
+          }).catch(() => { if (img.nextElementSibling) img.nextElementSibling.textContent = '로드 실패'; });
+        }
+      }
+    }
+
+    // =========================================================================
+    // QUICK ACTIONS
+    // =========================================================================
+    async function quickToggleGift(lineId, giftId, val) {
+      const l = state.lines.find(x => x.id === lineId);
+      if (!l) return;
+      const clone = JSON.parse(JSON.stringify(l));
+      const g = (clone.gifts || []).find(x => x.id === giftId);
+      if (!g) return;
+      g.received = val;
+      await saveSingleLine(clone, l.updatedAt);
+      toast(`사은품 '${g.name}' ${val ? '수령 완료' : '미수령'} 처리`);
+    }
+    async function quickToggleAddon(lineId, addonId, val) {
+      const l = state.lines.find(x => x.id === lineId);
+      if (!l) return;
+      const clone = JSON.parse(JSON.stringify(l));
+      const a = (clone.addons || []).find(x => x.id === addonId);
+      if (!a) return;
+      a.cancelled = val;
+      await saveSingleLine(clone, l.updatedAt);
+      toast(`부가서비스 '${a.name}' ${val ? '해지 완료' : '미해지'} 처리`);
+    }
+
+    // =========================================================================
+    // LINE MODAL
+    // =========================================================================
+    function openLineModal(lineId = '') {
+      state.modalLineId = lineId || '';
+      state.mQueuedUploads = [];
+      document.getElementById('lineForm').reset();
+      const today = fmtDate(getToday());
+      if (lineId) {
+        const l = state.lines.find(x => x.id === lineId);
+        if (!l) return;
+        state.modalOriginalUpdatedAt = l.updatedAt || '';
+        document.getElementById('lineModalTitle').textContent = `${l.alias} 수정`;
+        document.getElementById('fId').value = l.id;
+        document.getElementById('fAlias').value = l.alias || '';
+        document.getElementById('fPhone').value = l.phone || '';
+        document.getElementById('fOwner').value = l.owner || '';
+        document.getElementById('fDevice').value = l.device || '';
+        document.getElementById('fSimType').value = l.simType || 'USIM';
+        document.getElementById('fStatus').value = l.status || '사용중';
+        document.getElementById('fCarrier').value = l.carrier || '';
+        document.getElementById('fNetwork').value = l.network || 'SKT';
+        document.getElementById('fPlanName').value = l.planName || '';
+        document.getElementById('fBaseFee').value = l.baseFee ?? 0;
+        document.getElementById('fPayMethod').value = l.paymentMethod || '';
+        document.getElementById('fSalePrice').value = l.deviceSalePrice ?? 0;
+        document.getElementById('fActivatedAt').value = l.activatedAt || today;
+        document.getElementById('fMinHoldDays').value = l.minHoldDays ?? 93;
+        document.getElementById('fMemo').value = l.memo || '';
+        state.mPayments = (l.payments || []).map(x => ({ ...x }));
+        state.mGifts = (l.gifts || []).map(x => ({ ...x }));
+        state.mAddons = (l.addons || []).map(x => ({ ...x }));
+        state.mImages = (l.images || []).map(x => ({ ...x }));
+      } else {
+        state.modalOriginalUpdatedAt = '';
+        document.getElementById('lineModalTitle').textContent = '새 회선 등록';
+        document.getElementById('fId').value = '';
+        document.getElementById('fActivatedAt').value = today;
+        document.getElementById('fMinHoldDays').value = 93;
+        state.mPayments = [];
+        state.mGifts = [];
+        state.mAddons = [];
+        state.mImages = [];
+      }
+      updateHoldPreview();
+      renderMPayments(); renderMGifts(); renderMAddons(); renderMImages(); updateLiveCalc();
+      document.getElementById('lineModal').classList.remove('hidden');
+    }
+    function closeLineModal() { document.getElementById('lineModal').classList.add('hidden'); }
+
+    function updateHoldPreview() {
+      const act = document.getElementById('fActivatedAt').value;
+      const days = Number(document.getElementById('fMinHoldDays').value || 93);
+      const el = document.getElementById('holdPreview');
+      if (!act) { el.textContent = ''; return; }
+      const d = addDays(act, days);
+      const dd = diffDays(d);
+      el.innerHTML = `번호이동 가능일(+${days}일): <strong class="tabular">${esc(d)}</strong> ${dd > 0 ? ddayBadge(dd) : '<span class="badge b-emerald">이동 가능</span>'}`;
+    }
+
+    function updateLiveCalc() {
+      const sale = Number(document.getElementById('fSalePrice').value || 0);
+      const paid = state.mPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const gR = state.mGifts.filter(g => g.received).reduce((s, g) => s + Number(g.amount || 0), 0);
+      const gA = state.mGifts.reduce((s, g) => s + Number(g.amount || 0), 0);
+      const c = sale + gR - paid, e = sale + gA - paid;
+      const ce = document.getElementById('calcConfirmed'), ee = document.getElementById('calcExpected');
+      ce.textContent = `${c >= 0 ? '+' : '-'}${won(Math.abs(c))}`; ce.style.color = c >= 0 ? 'var(--emerald)' : 'var(--rose)';
+      ee.textContent = `${e >= 0 ? '+' : '-'}${won(Math.abs(e))}`; ee.style.color = e >= 0 ? 'var(--emerald)' : 'var(--rose)';
+    }
+
+    function renderMPayments() {
+      document.getElementById('mPayments').innerHTML = state.mPayments.length ? state.mPayments.map((p, i) => `
+        <div class="row-card">
+          <div class="c4"><label class="label">납부일</label><input type="date" class="input tabular" value="${esc(p.date || '')}" onchange="state.mPayments[${i}].date=this.value" /></div>
+          <div class="c3"><label class="label">금액(원)</label><input type="number" inputmode="numeric" class="input tabular" value="${Number(p.amount || 0)}" oninput="state.mPayments[${i}].amount=Number(this.value||0);updateLiveCalc();" /></div>
+          <div class="c4"><label class="label">메모</label><input class="input" value="${esc(p.note || '')}" oninput="state.mPayments[${i}].note=this.value" placeholder="비고" /></div>
+          <div class="c1"><button type="button" class="btn btn-sm btn-rose" style="width:100%;" onclick="state.mPayments.splice(${i},1);renderMPayments();updateLiveCalc();">삭제</button></div>
+        </div>`).join('') : '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">납부 내역 없음</div>';
+    }
+    function addPaymentRow() { state.mPayments.push({ id: genId('pay'), date: fmtDate(getToday()), amount: 0, note: '' }); renderMPayments(); updateLiveCalc(); }
+    function addNextMonthPayment() {
+      const last = state.mPayments[state.mPayments.length - 1];
+      const next = last && last.date ? addMonthsClamped(last.date, 1) : fmtDate(getToday());
+      state.mPayments.push({ id: genId('pay'), date: next, amount: Number(document.getElementById('fBaseFee').value || 0), note: '' });
+      renderMPayments(); updateLiveCalc();
+    }
+
+    function renderMGifts() {
+      document.getElementById('mGifts').innerHTML = state.mGifts.length ? state.mGifts.map((g, i) => `
+        <div class="row-card">
+          <div class="c3"><label class="label">사은품명</label><input class="input" value="${esc(g.name || '')}" oninput="state.mGifts[${i}].name=this.value" placeholder="예: 네이버페이" /></div>
+          <div class="c2"><label class="label">금액(원)</label><input type="number" inputmode="numeric" class="input tabular" value="${Number(g.amount || 0)}" oninput="state.mGifts[${i}].amount=Number(this.value||0);updateLiveCalc();" /></div>
+          <div class="c3"><label class="label">수령(예정)일</label><input type="date" class="input tabular" value="${esc(g.date || '')}" onchange="state.mGifts[${i}].date=this.value" /></div>
+          <div class="c2" style="display:flex;align-items:center;min-height:42px;"><label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;"><input type="checkbox" ${g.received ? 'checked' : ''} onchange="state.mGifts[${i}].received=this.checked;updateLiveCalc();" style="width:17px;height:17px;accent-color:var(--emerald);" />수령 완료</label></div>
+          <div class="c1"><input class="input" value="${esc(g.note || '')}" oninput="state.mGifts[${i}].note=this.value" placeholder="메모" /></div>
+          <div class="c1"><button type="button" class="btn btn-sm btn-rose" style="width:100%;" onclick="state.mGifts.splice(${i},1);renderMGifts();updateLiveCalc();">삭제</button></div>
+        </div>`).join('') : '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">사은품 내역 없음</div>';
+    }
+    function addGiftRow() { state.mGifts.push({ id: genId('gift'), name: '', amount: 0, date: fmtDate(getToday()), received: false, note: '' }); renderMGifts(); updateLiveCalc(); }
+    function addNextMonthGift() {
+      const last = state.mGifts[state.mGifts.length - 1];
+      if (!last) { addGiftRow(); return; }
+      state.mGifts.push({ id: genId('gift'), name: last.name || '', amount: Number(last.amount || 0), date: addMonthsClamped(last.date || fmtDate(getToday()), 1), received: false, note: last.note || '' });
+      renderMGifts(); updateLiveCalc();
+    }
+
+    function renderMAddons() {
+      document.getElementById('mAddons').innerHTML = state.mAddons.length ? state.mAddons.map((a, i) => `
+        <div class="row-card">
+          <div class="c3"><label class="label">서비스명</label><input class="input" value="${esc(a.name || '')}" oninput="state.mAddons[${i}].name=this.value" placeholder="예: 컬러링" /></div>
+          <div class="c2"><label class="label">월 요금(원)</label><input type="number" inputmode="numeric" class="input tabular" value="${Number(a.fee || 0)}" oninput="state.mAddons[${i}].fee=Number(this.value||0)" /></div>
+          <div class="c3"><label class="label">해지 예정일</label><input type="date" class="input tabular" value="${esc(a.cancelDate || '')}" onchange="state.mAddons[${i}].cancelDate=this.value" /></div>
+          <div class="c2" style="display:flex;align-items:center;min-height:42px;"><label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;"><input type="checkbox" ${a.cancelled ? 'checked' : ''} onchange="state.mAddons[${i}].cancelled=this.checked" style="width:17px;height:17px;accent-color:var(--primary);" />해지 완료</label></div>
+          <div class="c1"><input class="input" value="${esc(a.note || '')}" oninput="state.mAddons[${i}].note=this.value" placeholder="메모" /></div>
+          <div class="c1"><button type="button" class="btn btn-sm btn-rose" style="width:100%;" onclick="state.mAddons.splice(${i},1);renderMAddons();">삭제</button></div>
+        </div>`).join('') : '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">부가서비스 내역 없음</div>';
+    }
+    function addAddonRow() { state.mAddons.push({ id: genId('addon'), name: '', fee: 0, cancelDate: fmtDate(getToday()), cancelled: false, note: '' }); renderMAddons(); }
+
+    function renderMImages() {
+      const total = state.mImages.length + state.mQueuedUploads.length;
+      document.getElementById('mImgCount').textContent = `${total}장`;
+      const existingHtml = state.mImages.map((im, i) => `
+        <div class="card" style="padding:8px;display:flex;gap:10px;align-items:center;">
+          <button type="button" class="thumb-btn" style="width:52px;height:52px;" onclick="previewModalImg(${i})">
+            <img data-drive-id="${esc(im.driveFileId || im.id)}" style="display:none;" /><div class="thumb-ph">캡쳐</div>
+          </button>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(im.title)}</div>
+            <div style="font-size:11px;color:var(--muted);">${Math.round((im.size || 0) / 1024)}KB</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-rose" onclick="deleteModalImage(${i})">삭제</button>
+        </div>`).join('');
+      const queuedHtml = state.mQueuedUploads.map((q, i) => `
+        <div class="card" style="padding:8px;display:flex;gap:10px;align-items:center;border-color:#bfdbfe;background:var(--primary-soft);">
+          <img src="${q.dataUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;">${esc(q.title)} (저장 시 업로드)</div>
+            <div style="font-size:11px;color:var(--muted);">${Math.round(q.origSize / 1024)}KB → ${Math.round(q.size / 1024)}KB</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-rose" onclick="state.mQueuedUploads.splice(${i},1);renderMImages();">제거</button>
+        </div>`).join('');
+      document.getElementById('mImages').innerHTML = existingHtml + queuedHtml;
+      hydrateImages();
+    }
+
+    async function handleModalImages(e) {
+      const files = Array.from((e.target ? e.target.files : e) || []).filter(f => f.type && f.type.startsWith('image/'));
+      const lineId = document.getElementById('fId').value;
+      for (const f of files) {
+        try {
+          const comp = await compressImage(f);
+          const title = (f.name || '캡쳐본').replace(/\.[^.]+$/, '');
+          const imgId = genId('img');
+          const createdAt = new Date().toISOString();
+          if (state.mode === 'demo') {
+            await ImgCache.set(imgId, comp.dataUrl);
+            state.mImages.push({ id: imgId, driveFileId: imgId, title, mimeType: comp.mimeType, size: comp.size, createdAt, note: '' });
+            toast(`${title} (${Math.round(comp.origSize / 1024)}KB → ${Math.round(comp.size / 1024)}KB)`);
+          } else if (lineId) {
+            toast(`${title} 업로드 중...`);
+            const res = await apiPost({ action: 'uploadImage', lineId, image: { id: imgId, title, mimeType: comp.mimeType, base64: comp.base64, note: '', createdAt } });
+            await ImgCache.set(res.image.driveFileId || res.image.id, comp.dataUrl);
+            state.mImages.push(res.image);
+            toast(`업로드 완료 (${Math.round(comp.origSize / 1024)}KB → ${Math.round(comp.size / 1024)}KB)`);
+          } else {
+            state.mQueuedUploads.push({ tempId: imgId, title, mimeType: comp.mimeType, base64: comp.base64, dataUrl: comp.dataUrl, note: '', createdAt, origSize: comp.origSize, size: comp.size });
+          }
+        } catch (err) { toast(friendlyError(err), 'err'); }
+      }
+      renderMImages();
+      if (e.target) e.target.value = '';
+    }
+
+    function deleteModalImage(i) {
+      const im = state.mImages[i];
+      if (!im) return;
+      openDialog('캡쳐본 삭제', `'${esc(im.title)}' 이미지를 삭제할까요?`, [
+        { label: '취소' },
+        { label: '삭제', cls: 'btn-danger', onClick: async () => {
+          if (state.mode !== 'demo' && state.auth && state.modalLineId && im.driveFileId) {
+            try { await apiPost({ action: 'deleteImage', lineId: state.modalLineId, imageId: im.id, driveFileId: im.driveFileId }); }
+            catch (err) { toast(friendlyError(err), 'err'); return; }
+          }
+          await ImgCache.del(im.driveFileId || im.id);
+          state.mImages.splice(i, 1);
+          renderMImages();
+          toast('이미지 삭제 완료');
+        }}
+      ]);
+    }
+    function previewModalImg(i) {
+      const alias = document.getElementById('fAlias').value || '회선';
+      openLightbox(state.mImages.map(im => ({ lineId: state.modalLineId, alias, image: im })), i);
+    }
+
+    async function submitLineForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('fId').value || genId('line');
+      const lineObj = {
+        id,
+        alias: document.getElementById('fAlias').value.trim(),
+        phone: document.getElementById('fPhone').value.trim(),
+        owner: document.getElementById('fOwner').value.trim(),
+        device: document.getElementById('fDevice').value.trim(),
+        simType: document.getElementById('fSimType').value,
+        carrier: document.getElementById('fCarrier').value.trim(),
+        network: document.getElementById('fNetwork').value,
+        planName: document.getElementById('fPlanName').value.trim(),
+        baseFee: Number(document.getElementById('fBaseFee').value || 0),
+        paymentMethod: document.getElementById('fPayMethod').value.trim(),
+        activatedAt: document.getElementById('fActivatedAt').value,
+        minHoldDays: Number(document.getElementById('fMinHoldDays').value || 93),
+        status: document.getElementById('fStatus').value,
+        deviceSalePrice: Number(document.getElementById('fSalePrice').value || 0),
+        memo: document.getElementById('fMemo').value.trim(),
+        updatedAt: new Date().toISOString(),
+        payments: state.mPayments.filter(p => p.date || Number(p.amount) > 0),
+        gifts: state.mGifts.filter(g => (g.name || '').trim() || Number(g.amount) > 0),
+        addons: state.mAddons.filter(a => (a.name || '').trim() || a.cancelDate),
+        images: state.mImages
+      };
+
+      const res = await saveSingleLine(lineObj, state.modalOriginalUpdatedAt);
+      if (!res.ok) return;
+
+      // Upload queued images sequentially for brand-new line
+      if (state.mQueuedUploads.length && state.mode !== 'demo' && state.auth) {
+        const target = state.lines.find(x => x.id === res.line.id);
+        for (const q of state.mQueuedUploads) {
+          try {
+            const up = await apiPost({ action: 'uploadImage', lineId: res.line.id, image: { id: q.tempId, title: q.title, mimeType: q.mimeType, base64: q.base64, note: q.note, createdAt: q.createdAt } });
+            await ImgCache.set(up.image.driveFileId || up.image.id, q.dataUrl);
+            if (target) { target.images = target.images || []; target.images.push(up.image); }
+          } catch (err) { toast(`이미지 업로드 실패: ${friendlyError(err)}`, 'err'); }
+        }
+        state.mQueuedUploads = [];
+        cacheLinesLocally();
+        renderAll();
+      }
+      closeLineModal();
+      toast(`'${lineObj.alias}' 저장 완료`);
+    }
+
+    function confirmDeleteLine(lineId) {
+      const l = state.lines.find(x => x.id === lineId);
+      if (!l) return;
+      openDialog('회선 삭제', `'${esc(l.alias)}' 회선과 연결된 캡쳐본을 함께 삭제하시겠습니까?`, [
+        { label: '취소' },
+        { label: '삭제', cls: 'btn-danger', onClick: async () => {
+          if (state.mode !== 'demo' && state.auth) {
+            try { await apiPost({ action: 'deleteLine', lineId, deleteFiles: true }); }
+            catch (err) { toast(friendlyError(err), 'err'); return; }
+          }
+          for (const im of (l.images || [])) await ImgCache.del(im.driveFileId || im.id);
+          state.lines = state.lines.filter(x => x.id !== lineId);
+          cacheLinesLocally();
+          renderAll();
+          toast('회선 삭제 완료');
+        }}
+      ]);
+    }
+
+    // =========================================================================
+    // QUICK CAPTURE & CHECKLIST
+    // =========================================================================
+    function openQuickCapModal(lineId = '') {
+      if (!state.lines.length) { toast('먼저 회선을 등록하세요.', 'warn'); return; }
+      const sel = document.getElementById('qcLineId');
+      sel.innerHTML = state.lines.map(l => `<option value="${esc(l.id)}">${esc(l.alias)}</option>`).join('');
+      if (lineId) sel.value = lineId;
+      document.getElementById('qcTitle').value = '';
+      document.getElementById('qcNote').value = '';
+      document.getElementById('quickCapModal').classList.remove('hidden');
+    }
+    function closeQuickCapModal() { document.getElementById('quickCapModal').classList.add('hidden'); }
+    async function handleQuickCapFiles(e) {
+      const files = Array.from((e.target ? e.target.files : e) || []).filter(f => f.type && f.type.startsWith('image/'));
+      const lineId = document.getElementById('qcLineId').value;
+      const line = state.lines.find(l => l.id === lineId);
+      if (!line || !files.length) return;
+      const customT = document.getElementById('qcTitle').value.trim();
+      const customN = document.getElementById('qcNote').value.trim();
+      for (const f of files) {
+        try {
+          const comp = await compressImage(f);
+          const id = genId('img');
+          const title = customT || (f.name || '캡쳐본').replace(/\.[^.]+$/, '');
+          const createdAt = new Date().toISOString();
+          if (state.mode === 'demo') {
+            await ImgCache.set(id, comp.dataUrl);
+            line.images = line.images || [];
+            line.images.push({ id, driveFileId: id, title, mimeType: comp.mimeType, size: comp.size, createdAt, note: customN });
+          } else {
+            const up = await apiPost({ action: 'uploadImage', lineId, image: { id, title, mimeType: comp.mimeType, base64: comp.base64, note: customN, createdAt } });
+            await ImgCache.set(up.image.driveFileId || up.image.id, comp.dataUrl);
+            line.images = line.images || [];
+            line.images.push(up.image);
+          }
+        } catch (err) { toast(friendlyError(err), 'err'); }
+      }
+      cacheLinesLocally();
+      closeQuickCapModal();
+      renderAll();
+      toast('캡쳐본 업로드 완료');
+      if (e.target) e.target.value = '';
+    }
+
+    function openChecklist(lineId) {
+      const l = state.lines.find(x => x.id === lineId);
+      if (!l) return;
+      const c = calcLine(l);
+      document.getElementById('checklistTitle').textContent = `${l.alias} · 이동/해지 체크리스트`;
+      const items = [
+        { t: '요금 미납·일시정지·분실 신고 여부 확인', d: '미납금이나 정지·분실 상태가 있으면 번호이동이 거절됩니다.' },
+        { t: '단말 잔여 할부금·약정 위약금 정산 방식 확인', d: '공시지원금/선택약정 위약금을 확인하세요.' },
+        { t: '가입제한서비스 해제 여부 확인', d: '2026년 11월 20일부터 이동통신 3사·알뜰폰 기본 제공 명의도용 예방 서비스입니다. 이동 전 해제하세요.' },
+        { t: '번호이동 신청 가능 시간(10:00~20:00) 확인', d: '일요일·명절 당일은 전산 휴무입니다.' },
+        { t: `미해지 부가서비스 확인 (${c.addonWaitCnt}건)`, d: c.addonWaitCnt ? (l.addons || []).filter(a => !a.cancelled).map(a => a.name).join(', ') : '미해지 항목 없음' },
+        { t: `미수령 사은품 확인 (${c.giftWaitCnt}건)`, d: c.giftWaitCnt ? (l.gifts || []).filter(g => !g.received).map(g => `${g.name}(${won(g.amount)})`).join(', ') : '미수령 항목 없음' }
+      ];
+      document.getElementById('checklistBody').innerHTML = items.map(it => `
+        <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;">
+          <input type="checkbox" style="width:18px;height:18px;margin-top:2px;accent-color:var(--primary);flex-shrink:0;" />
+          <div><div style="font-size:13px;font-weight:700;">${esc(it.t)}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(it.d)}</div></div>
+        </label>`).join('');
+      document.getElementById('checklistModal').classList.remove('hidden');
+    }
+    function closeChecklistModal() { document.getElementById('checklistModal').classList.add('hidden'); }
+
+    // =========================================================================
+    // LIGHTBOX (PINCH ZOOM, PAN, SWIPE, DOUBLE-TAP, WHEEL)
+    // =========================================================================
+    function openLineLightbox(lineId, idx = 0) {
+      const l = state.lines.find(x => x.id === lineId);
+      if (!l || !(l.images || []).length) { openQuickCapModal(lineId); return; }
+      openLightbox(l.images.map(im => ({ lineId: l.id, alias: l.alias, image: im })), idx);
+    }
+    function openLightbox(items, idx = 0) {
+      state.lb.items = items;
+      state.lb.idx = Math.max(0, Math.min(idx, items.length - 1));
+      lbReset();
+      document.getElementById('lightbox').classList.remove('hidden');
+      renderLb();
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.add('hidden'); }
+    async function renderLb() {
+      const cur = state.lb.items[state.lb.idx];
+      if (!cur) { closeLightbox(); return; }
+      const im = cur.image;
+      document.getElementById('lbTitle').textContent = im.title || '캡쳐본';
+      document.getElementById('lbMeta').textContent = `${cur.alias} · ${(im.createdAt || '').slice(0, 10)} · ${Math.round((im.size || 0) / 1024)}KB`;
+      document.getElementById('lbNote').textContent = im.note ? `메모: ${im.note}` : '메모 없음';
+
+      const img = document.getElementById('lbImg');
+      const spin = document.getElementById('lbSpin');
+      const key = im.driveFileId || im.id;
+      const cached = await ImgCache.get(key);
+      if (cached) { spin.classList.add('hidden'); img.src = cached; }
+      else if (state.mode !== 'demo' && state.auth) {
+        img.src = ''; spin.classList.remove('hidden');
+        try {
+          const res = await apiPost({ action: 'getImage', driveFileId: key });
+          if (res.dataUrl) { await ImgCache.set(key, res.dataUrl); img.src = res.dataUrl; }
+        } catch (err) { toast(friendlyError(err), 'err'); }
+        finally { spin.classList.add('hidden'); }
+      }
+      document.getElementById('lbStrip').innerHTML = state.lb.items.map((it, i) => `
+        <button type="button" class="lb-strip-btn ${i === state.lb.idx ? 'active' : ''}" onclick="state.lb.idx=${i};lbReset();renderLb();">
+          <img data-drive-id="${esc(it.image.driveFileId || it.image.id)}" style="display:none;" />
+        </button>`).join('');
+      hydrateImages();
+    }
+    function lbNav(d) {
+      if (state.lb.items.length <= 1) return;
+      state.lb.idx = (state.lb.idx + d + state.lb.items.length) % state.lb.items.length;
+      lbReset(); renderLb();
+    }
+    function lbApply() {
+      document.getElementById('lbImg').style.transform = `translate(${state.lb.tx}px, ${state.lb.ty}px) scale(${state.lb.scale})`;
+      document.getElementById('lbScaleBtn').textContent = state.lb.scale === 1 ? '맞춤' : `${Math.round(state.lb.scale * 100)}%`;
+    }
+    function lbZoom(d) { state.lb.scale = Math.max(0.5, Math.min(4, state.lb.scale + d)); lbApply(); }
+    function lbSetScale(s) { state.lb.scale = s; state.lb.tx = 0; state.lb.ty = 0; lbApply(); }
+    function lbReset() { lbSetScale(1); }
+    async function lbDownload() {
+      const cur = state.lb.items[state.lb.idx];
+      if (!cur) return;
+      const url = await ImgCache.get(cur.image.driveFileId || cur.image.id);
+      if (!url) return;
+      const a = document.createElement('a'); a.href = url; a.download = `${cur.image.title || 'capture'}.jpg`; a.click();
+    }
+    function lbDelete() {
+      const cur = state.lb.items[state.lb.idx];
+      if (!cur) return;
+      openDialog('캡쳐본 삭제', `'${esc(cur.image.title)}' 이미지를 삭제할까요?`, [
+        { label: '취소' },
+        { label: '삭제', cls: 'btn-danger', onClick: async () => {
+          if (state.mode !== 'demo' && state.auth && cur.image.driveFileId) {
+            try { await apiPost({ action: 'deleteImage', lineId: cur.lineId, imageId: cur.image.id, driveFileId: cur.image.driveFileId }); }
+            catch (err) { toast(friendlyError(err), 'err'); return; }
+          }
+          await ImgCache.del(cur.image.driveFileId || cur.image.id);
+          const l = state.lines.find(x => x.id === cur.lineId);
+          if (l) l.images = (l.images || []).filter(x => x.id !== cur.image.id);
+          state.lb.items.splice(state.lb.idx, 1);
+          if (!state.lb.items.length) closeLightbox(); else { state.lb.idx = Math.min(state.lb.idx, state.lb.items.length - 1); renderLb(); }
+          renderAll(); toast('이미지 삭제 완료');
+        }}
+      ]);
+    }
+
+    // =========================================================================
+    // SETTINGS, PIN, CSV / JSON
+    // =========================================================================
+    function switchTab(t) {
+      state.activeTab = t;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${t}`).classList.remove('hidden');
+      document.querySelectorAll('.top-tab, .bot-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      if (t === 'gallery') hydrateImages();
+    }
+    function toggleMask() {
+      state.masked = !state.masked;
+      document.getElementById('maskBtn').textContent = state.masked ? '마스킹 ON' : '마스킹 OFF';
+      renderLines();
+    }
+    async function copyConnKey() {
+      if (!state.auth) return;
+      const key = encodeKey(state.auth.apiUrl, state.auth.token);
+      try { await navigator.clipboard.writeText(key); } catch (_) {
+        const ta = document.createElement('textarea'); ta.value = key; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      toast('연결 키(LMKEY1:)가 복사되었습니다.');
+    }
+    function savePin() {
+      const v = document.getElementById('pinInput').value.trim();
+      if (!/^\d{4}$/.test(v)) { toast('4자리 숫자를 입력하세요.', 'warn'); return; }
+      localStorage.setItem(STORE_KEYS.PIN, v);
+      document.getElementById('pinInput').value = '';
+      renderSettings(); toast('PIN 설정 완료');
+    }
+    function clearPin() { localStorage.removeItem(STORE_KEYS.PIN); renderSettings(); toast('PIN 해제 완료'); }
+    function showPinLock() {
+      document.getElementById('pinUnlock').value = '';
+      document.getElementById('pinErr').textContent = '';
+      document.getElementById('pinOverlay').classList.remove('hidden');
+    }
+    function unlockPin() {
+      if (document.getElementById('pinUnlock').value.trim() === localStorage.getItem(STORE_KEYS.PIN)) {
+        document.getElementById('pinOverlay').classList.add('hidden');
+      } else document.getElementById('pinErr').textContent = 'PIN이 일치하지 않습니다.';
+    }
+
+    function escCsv(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+    function exportCsv() {
+      const head = ['id', 'alias', 'phone', 'owner', 'device', 'simType', 'carrier', 'network', 'planName', 'baseFee', 'paymentMethod', 'activatedAt', 'minHoldDays', 'status', 'deviceSalePrice', 'memo', 'updatedAt', 'paymentsJSON', 'giftsJSON', 'addonsJSON', 'imagesJSON'];
+      const rows = [head, ...state.lines.map(l => [
+        l.id, l.alias, l.phone, l.owner, l.device, l.simType, l.carrier, l.network, l.planName, l.baseFee, l.paymentMethod, l.activatedAt, l.minHoldDays, l.status, l.deviceSalePrice, l.memo, l.updatedAt,
+        JSON.stringify(l.payments || []), JSON.stringify(l.gifts || []), JSON.stringify(l.addons || []), JSON.stringify(l.images || [])
+      ])];
+      const csv = '\uFEFF' + rows.map(r => r.map(escCsv).join(',')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `회선매니저_v51_${fmtDate(getToday())}.csv`; a.click();
+      toast('CSV 내보내기 완료 (UTF-8 BOM)');
+    }
+    function importCsv(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+          const rows = text.split(/\r?\n/).filter(Boolean);
+          if (rows.length < 2) return;
+          const parseRow = (row) => {
+            const out = []; let cur = '', q = false;
+            for (let i = 0; i < row.length; i++) {
+              const ch = row[i];
+              if (q) { if (ch === '"' && row[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+              else { if (ch === '"') q = true; else if (ch === ',') { out.push(cur); cur = ''; } else cur += ch; }
+            }
+            out.push(cur); return out;
+          };
+          const imported = [];
+          for (let i = 1; i < rows.length; i++) {
+            const c = parseRow(rows[i]);
+            if (!c[1] && !c[2]) continue;
+            imported.push({
+              id: c[0] || genId('line'), alias: c[1], phone: c[2], owner: c[3] || '', device: c[4] || '', simType: c[5] || 'USIM',
+              carrier: c[6] || '', network: c[7] || 'SKT', planName: c[8] || '', baseFee: Number(c[9] || 0), paymentMethod: c[10] || '',
+              activatedAt: c[11] || '', minHoldDays: Number(c[12] || 93), status: c[13] || '사용중', deviceSalePrice: Number(c[14] || 0),
+              memo: c[15] || '', updatedAt: c[16] || new Date().toISOString(),
+              payments: c[17] ? JSON.parse(c[17]) : [], gifts: c[18] ? JSON.parse(c[18]) : [], addons: c[19] ? JSON.parse(c[19]) : [], images: c[20] ? JSON.parse(c[20]) : []
+            });
+          }
+          if (state.mode !== 'demo' && state.auth) await apiPost({ action: 'saveAll', lines: imported, mode: 'replace' });
+          state.lines = imported; cacheLinesLocally(); renderAll();
+          toast(`CSV 가져오기 완료 (${imported.length}건)`);
+        } catch (err) { toast(friendlyError(err), 'err'); }
+        finally { e.target.value = ''; }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    async function exportJson() {
+      const imagesData = {};
+      for (const l of state.lines) {
+        for (const im of (l.images || [])) {
+          const k = im.driveFileId || im.id;
+          const url = await ImgCache.get(k);
+          if (url) imagesData[k] = url;
+        }
+      }
+      const payload = { version: CONFIG.APP_VERSION, exportedAt: new Date().toISOString(), lines: state.lines, imagesData };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' })); a.download = `회선매니저_v51_백업_${fmtDate(getToday())}.json`; a.click();
+      toast('JSON 전체 백업 완료');
+    }
+    function importJson(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(String(ev.target.result || '{}'));
+          if (!Array.isArray(data.lines)) throw new Error('올바른 JSON 형식이 아닙니다.');
+          if (state.mode !== 'demo' && state.auth) await apiPost({ action: 'saveAll', lines: data.lines, mode: 'replace' });
+          state.lines = data.lines;
+          for (const [k, v] of Object.entries(data.imagesData || {})) await ImgCache.set(k, v);
+          cacheLinesLocally(); renderAll();
+          toast(`JSON 복원 완료 (${data.lines.length}건)`);
+        } catch (err) { toast(friendlyError(err), 'err'); }
+        finally { e.target.value = ''; }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // =========================================================================
+    // INIT & EVENTS
+    // =========================================================================
+    function bindDrop(id, handler) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      ['dragenter', 'dragover'].forEach(ev => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.add('drag'); }));
+      ['dragleave', 'drop'].forEach(ev => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.remove('drag'); }));
+      el.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files) handler(e.dataTransfer.files); });
+    }
+
+    function initLightboxGestures() {
+      const st = document.getElementById('lbStage');
+      st.addEventListener('wheel', (e) => { e.preventDefault(); lbZoom(e.deltaY < 0 ? 0.2 : -0.2); }, { passive: false });
+      st.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        state.lb.dragging = true; state.lb.sx = e.clientX - state.lb.tx; state.lb.sy = e.clientY - state.lb.ty; st.classList.add('grabbing');
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!state.lb.dragging) return;
+        state.lb.tx = e.clientX - state.lb.sx; state.lb.ty = e.clientY - state.lb.sy; lbApply();
+      });
+      window.addEventListener('mouseup', () => { state.lb.dragging = false; st.classList.remove('grabbing'); });
+
+      st.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          state.lb.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          state.lb.pinchScale = state.lb.scale;
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - state.lb.lastTap < 280) { state.lb.scale > 1.1 ? lbReset() : lbSetScale(2); }
+          state.lb.lastTap = now;
+          state.lb.swipeX = e.touches[0].clientX;
+          state.lb.sx = e.touches[0].clientX - state.lb.tx;
+          state.lb.sy = e.touches[0].clientY - state.lb.ty;
+        }
+      }, { passive: true });
+      st.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && state.lb.pinchDist > 0) {
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          state.lb.scale = Math.max(0.5, Math.min(4, state.lb.pinchScale * (d / state.lb.pinchDist)));
+          lbApply();
+        } else if (e.touches.length === 1 && state.lb.scale > 1.05) {
+          e.preventDefault();
+          state.lb.tx = e.touches[0].clientX - state.lb.sx;
+          state.lb.ty = e.touches[0].clientY - state.lb.sy;
+          lbApply();
+        }
+      }, { passive: false });
+      st.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0 && state.lb.scale <= 1.05) {
+          const diff = e.changedTouches[0].clientX - state.lb.swipeX;
+          if (Math.abs(diff) > 65) lbNav(diff < 0 ? 1 : -1);
+        }
+        state.lb.pinchDist = 0;
+      });
+    }
+
+    async function boot() {
+      state.clientId = getClientId();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      bindDrop('mDropzone', handleModalImages);
+      bindDrop('qcDropzone', handleQuickCapFiles);
+      initLightboxGestures();
+
+      document.addEventListener('paste', (e) => {
+        const lm = !document.getElementById('lineModal').classList.contains('hidden');
+        const qc = !document.getElementById('quickCapModal').classList.contains('hidden');
+        if (!lm && !qc) return;
+        const imgs = Array.from((e.clipboardData && e.clipboardData.items) || []).filter(i => i.type && i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+        if (imgs.length) { e.preventDefault(); lm ? handleModalImages(imgs) : handleQuickCapFiles(imgs); }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const lbOpen = !document.getElementById('lightbox').classList.contains('hidden');
+        if (e.key === 'Escape') {
+          if (lbOpen) closeLightbox();
+          else if (!document.getElementById('dialogModal').classList.contains('hidden')) closeDialog();
+          else if (!document.getElementById('quickCapModal').classList.contains('hidden')) closeQuickCapModal();
+          else if (!document.getElementById('lineModal').classList.contains('hidden')) closeLineModal();
+          else if (!document.getElementById('checklistModal').classList.contains('hidden')) closeChecklistModal();
+        } else if (lbOpen && e.key === 'ArrowLeft') lbNav(-1);
+        else if (lbOpen && e.key === 'ArrowRight') lbNav(1);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.mode !== 'demo' && state.auth && Date.now() - state.lastSyncAt > 30000) {
+          syncLoad(false);
+        }
+      });
+
+      const sRaw = sessionStorage.getItem(STORE_KEYS.SESSION_AUTH);
+      if (sRaw) {
+        try { state.auth = JSON.parse(sRaw); state.mode = 'session'; enterApp(); await syncLoad(false); return; } catch (_) {}
+      }
+      const pRaw = localStorage.getItem(STORE_KEYS.AUTH);
+      if (pRaw) {
+        try {
+          state.auth = JSON.parse(pRaw); state.mode = 'persistent';
+          const c = localStorage.getItem(STORE_KEYS.DATA_CACHE);
+          if (c) state.lines = JSON.parse(c);
+          state.lastSyncIso = localStorage.getItem(STORE_KEYS.SYNC_TIME) || '';
+          enterApp(); syncLoad(false); return;
+        } catch (_) {}
+      }
+      showLoginScreen();
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
