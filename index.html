@@ -176,10 +176,6 @@
       <h1>회선 매니저</h1>
       <p class="sub">Apps Script 웹 앱 주소와 API_TOKEN으로 접속합니다.</p>
       <div class="field">
-        <label for="loginUrl">웹 앱 URL (/exec)</label>
-        <input id="loginUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" required />
-      </div>
-      <div class="field">
         <label for="loginToken">비밀번호 (API_TOKEN)</label>
         <input id="loginToken" class="input" type="password" placeholder="스크립트 속성에 저장한 토큰 입력" required />
       </div>
@@ -426,8 +422,7 @@
   <div id="toastWrap"></div>
 
   <script>
-    const url = DEFAULT_API_URL || sessionStorage.getItem(SS_URL) || localStorage.getItem(LS_URL) || 'https://script.google.com/macros/s/AKfycbyVstnLKXcidJZ46I6yAvb9hVJjAmxM2Ev9EGFqbZpGje21TG-terEIthGX2UNvtfalfw/exec';// 여기에 기존 Apps Script /exec 주소를 입력하세요.
-
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyVstnLKXcidJZ46I6yAvb9hVJjAmxM2Ev9EGFqbZpGje21TG-terEIthGX2UNvtfalfw/exec';
     const LS_URL = 'lm_api_url';
     const LS_TOKEN = 'lm_token';
     const LS_VIEW = 'lm_view_mode';
