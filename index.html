@@ -29,7 +29,6 @@
     button, input, select, textarea { font: inherit; color: inherit; }
     .hidden { display: none !important; }
 
-    /* 공통 버튼·입력 */
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 600; transition: .15s; white-space: nowrap; }
     .btn:hover { background: #f8fafc; }
     .btn:disabled { opacity: .55; cursor: not-allowed; }
@@ -38,11 +37,10 @@
     .btn-err { background: var(--err-soft); border-color: #fecaca; color: var(--err); }
     .btn-err:hover { background: #fee2e2; }
     .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 7px; }
-    .input, .select, .textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; outline: none; }
+    .input, .select, .textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; outline: none; ime-mode: active; }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.12); }
     .textarea { resize: vertical; min-height: 68px; }
 
-    /* 로그인 */
     .login-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
     .login-card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 24px; box-shadow: var(--shadow); }
     .login-card h1 { margin: 0 0 4px; font-size: 22px; }
@@ -52,7 +50,6 @@
     .check-row { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #334155; cursor: pointer; user-select: none; }
     .err-box { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--err-soft); border: 1px solid #fecaca; color: var(--err); font-size: 13px; }
 
-    /* 상단 헤더 */
     .topbar { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 16px; }
     .topbar-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -64,13 +61,11 @@
     .dot.err { background: #ef4444; }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* 메인 컨테이너 */
     .container { max-width: 1220px; margin: 0 auto; padding: 14px 16px 40px; }
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; overflow-x: auto; }
     .tab-btn { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: var(--pri-soft); color: var(--pri); }
 
-    /* KPI & 알림 */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
     .kpi .k-label { font-size: 12px; color: var(--muted); }
@@ -81,13 +76,11 @@
     .alert-item.err { background: var(--err-soft); border-color: #fecaca; color: #991b1b; }
     .alert-item.info { background: var(--pri-soft); border-color: #c7d2fe; color: #312e81; }
 
-    /* 필터 바 */
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
     .toolbar .search { flex: 1 1 220px; }
     .toolbar .select { width: auto; min-width: 112px; }
     .count-text { font-size: 12.5px; color: var(--muted); margin-left: auto; }
 
-    /* 뱃지 */
     .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .b-active { background: var(--ok-soft); color: var(--ok); }
     .b-paused { background: var(--warn-soft); color: var(--warn); }
@@ -97,7 +90,6 @@
     .b-hold-wait { background: #fef3c7; color: #92400e; }
     .b-net { background: #f1f5f9; color: #334155; }
 
-    /* 카드 목록 */
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
     .line-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); cursor: pointer; transition: .12s; display: flex; flex-direction: column; gap: 8px; }
     .line-card:hover { border-color: #a5b4fc; transform: translateY(-1px); }
@@ -105,21 +97,28 @@
     .line-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: .2px; }
     .line-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
     .line-badges { display: flex; gap: 5px; flex-wrap: wrap; }
-    .line-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12px; }
+    .line-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12px; }
     .line-stats .s-lbl { color: var(--muted); font-size: 11px; }
     .line-stats .s-val { font-weight: 700; margin-top: 1px; }
 
-    /* 테이블 뷰 */
     .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow); }
-    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
     th, td { padding: 10px 10px; border-bottom: 1px solid var(--line); text-align: left; font-size: 13px; vertical-align: middle; }
     th { background: #f8fafc; font-size: 12px; color: #475569; font-weight: 700; white-space: nowrap; }
     tbody tr { cursor: pointer; }
     tbody tr:hover { background: #f8fafc; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .profit-pos { color: var(--ok); font-weight: 800; }
+    .profit-neg { color: var(--err); font-weight: 800; }
     .empty { background: var(--card); border: 1px dashed #cbd5e1; border-radius: var(--radius); padding: 36px 20px; text-align: center; color: var(--muted); }
 
-    /* 갤러리 */
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .summary-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .summary-card h3 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .summary-rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12.5px; }
+    .summary-rows .lbl { color: var(--muted); font-size: 11px; }
+    .summary-rows .val { font-weight: 700; }
+
     .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
     .img-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
     .img-thumb { aspect-ratio: 4/3; background: #f1f5f9; display: grid; place-items: center; color: var(--muted); font-size: 12.5px; cursor: pointer; overflow: hidden; }
@@ -127,14 +126,12 @@
     .img-body { padding: 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .img-foot { display: flex; justify-content: space-between; align-items: center; padding: 0 10px 10px; gap: 6px; }
 
-    /* 데이터 관리 탭 */
     .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .panel h3 { margin: 0 0 6px; font-size: 15px; }
     .panel p { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
     .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* 모달 */
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 50; display: grid; place-items: center; padding: 14px; overflow-y: auto; }
     .modal { width: 100%; max-width: 780px; max-height: 92dvh; background: #fff; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); }
     .modal-sm { max-width: 460px; }
@@ -147,17 +144,15 @@
     .form-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .form-section-head h4 { margin: 0; font-size: 14px; }
     .sub-sum { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .sub-row { display: grid; grid-template-columns: 125px 1fr 105px 1fr auto; gap: 6px; align-items: center; margin-bottom: 7px; }
+    .sub-row { display: grid; gap: 6px; align-items: center; margin-bottom: 7px; }
     .sub-row.pay-row { grid-template-columns: 135px 115px 1fr auto; }
     .sub-row.gift-row { grid-template-columns: 130px 1fr 105px auto 1fr auto; }
     .sub-row.addon-row { grid-template-columns: 1fr 95px 130px auto 1fr auto; }
     .mini-check { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
 
-    /* 라이트박스 */
     .lb-img-wrap { display: grid; place-items: center; background: #0f172a; min-height: 260px; max-height: 66dvh; overflow: auto; border-radius: 10px; }
     .lb-img-wrap img { max-width: 100%; max-height: 64dvh; display: block; }
 
-    /* 토스트 */
     #toastWrap { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px); }
     .toast { padding: 10px 14px; border-radius: 10px; background: #0f172a; color: #fff; font-size: 13px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2); }
     .toast.ok { background: var(--ok); }
@@ -174,7 +169,7 @@
   <div id="loginScreen" class="login-wrap">
     <form class="login-card" id="loginForm" autocomplete="off">
       <h1>회선 매니저</h1>
-      <p class="sub">Apps Script 웹 앱 주소와 API_TOKEN으로 접속합니다.</p>
+      <p class="sub">API_TOKEN 비밀번호로 접속합니다.</p>
       <div class="field">
         <label for="loginToken">비밀번호 (API_TOKEN)</label>
         <input id="loginToken" class="input" type="password" placeholder="스크립트 속성에 저장한 토큰 입력" required />
@@ -207,6 +202,8 @@
     <main class="container">
       <nav class="tabs">
         <button id="tabLines" class="tab-btn active" type="button">회선 관리</button>
+        <button id="tabOwners" class="tab-btn" type="button">명의별 집계</button>
+        <button id="tabPayments" class="tab-btn" type="button">결제수단별 집계</button>
         <button id="tabGallery" class="tab-btn" type="button">캡쳐본 보관함</button>
         <button id="tabData" class="tab-btn" type="button">백업 · 연결</button>
       </nav>
@@ -216,7 +213,7 @@
         <div id="kpiGrid" class="kpi-grid"></div>
         <div id="alertBox" class="alert-box"></div>
         <div class="toolbar">
-          <input id="searchInput" class="input search" type="search" placeholder="번호, 통신사, 명의자, 기기 검색..." />
+          <input id="searchInput" class="input search" type="search" lang="ko" placeholder="번호, 통신사, 명의자, 기기 검색..." />
           <select id="statusFilter" class="select">
             <option value="all">상태 전체</option>
             <option value="active">사용중</option>
@@ -236,6 +233,16 @@
         <div id="linesContainer"></div>
       </section>
 
+      <!-- 명의별 집계 뷰 -->
+      <section id="viewOwners" class="hidden">
+        <div id="ownersSummary" class="summary-grid"></div>
+      </section>
+
+      <!-- 결제수단별 집계 뷰 -->
+      <section id="viewPayments" class="hidden">
+        <div id="paymentsSummary" class="summary-grid"></div>
+      </section>
+
       <!-- 캡쳐본 뷰 -->
       <section id="viewGallery" class="hidden">
         <div class="toolbar">
@@ -253,7 +260,7 @@
         <div class="data-grid">
           <div class="panel">
             <h3>CSV 내보내기 · 가져오기</h3>
-            <p>UTF-8 CSV로 저장해 엑셀에서 확인하거나 복원할 수 있습니다. (별명·체크리스트 제외 18열 + 요금/사은품/부가서비스 JSON 포함)</p>
+            <p>UTF-8 CSV로 저장해 엑셀에서 확인하거나 복원할 수 있습니다. (순수익 계산식: 단말판매 + 사은품 - 누적요금)</p>
             <div class="panel-actions">
               <button id="exportCsvBtn" class="btn btn-pri btn-sm" type="button">CSV 다운로드</button>
               <label class="btn btn-sm">CSV 가져오기<input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" /></label>
@@ -290,10 +297,13 @@
       <div class="modal-body">
         <form id="lineForm">
           <div class="form-section">
-            <div class="form-section-head"><h4>기본 정보</h4></div>
+            <div class="form-section-head">
+              <h4>기본 정보</h4>
+              <span id="modalProfitBadge" class="sub-sum">순수익 0원</span>
+            </div>
             <div class="form-grid">
-              <div class="field"><label for="fPhone">회선번호 *</label><input id="fPhone" class="input" inputmode="numeric" placeholder="01012345678" required /></div>
-              <div class="field"><label for="fOwner">명의자</label><input id="fOwner" class="input" placeholder="예: 본인" /></div>
+              <div class="field"><label for="fPhone">회선번호 *</label><input id="fPhone" class="input" type="tel" inputmode="tel" placeholder="01012345678" required /></div>
+              <div class="field"><label for="fOwner">명의자</label><input id="fOwner" class="input" type="text" lang="ko" placeholder="예: 본인, 아내" /></div>
               <div class="field">
                 <label for="fStatus">상태</label>
                 <select id="fStatus" class="select">
@@ -303,10 +313,10 @@
                   <option value="closed">해지</option>
                 </select>
               </div>
-              <div class="field"><label for="fCarrier">통신사</label><input id="fCarrier" class="input" placeholder="예: 모빙, 프리티" /></div>
+              <div class="field"><label for="fCarrier">통신사</label><input id="fCarrier" class="input" type="text" lang="ko" placeholder="예: 모빙, 프리티" /></div>
               <div class="field">
                 <label for="fNetwork">망</label>
-                <input id="fNetwork" class="input" list="networkList" placeholder="SKT / KT / LG U+" />
+                <input id="fNetwork" class="input" type="text" list="networkList" placeholder="SKT / KT / LG U+" />
                 <datalist id="networkList"><option value="SKT"></option><option value="KT"></option><option value="LG U+"></option></datalist>
               </div>
               <div class="field">
@@ -316,8 +326,8 @@
                   <option value="eSIM">eSIM</option>
                 </select>
               </div>
-              <div class="field"><label for="fDevice">기기</label><input id="fDevice" class="input" placeholder="예: 갤럭시 S26+" /></div>
-              <div class="field"><label for="fPlanName">요금제명</label><input id="fPlanName" class="input" /></div>
+              <div class="field"><label for="fDevice">기기</label><input id="fDevice" class="input" type="text" lang="ko" placeholder="예: 갤럭시 S26+" /></div>
+              <div class="field"><label for="fPlanName">요금제명</label><input id="fPlanName" class="input" type="text" lang="ko" /></div>
               <div class="field"><label for="fBaseFee">기본 요금 (원)</label><input id="fBaseFee" class="input" type="number" min="0" step="10" placeholder="0" /></div>
               <div class="field"><label for="fOpenDate">개통일</label><input id="fOpenDate" class="input" type="date" /></div>
               <div class="field">
@@ -325,13 +335,13 @@
                 <input id="fMinHoldDays" class="input" type="number" min="0" placeholder="예: 90, 180" />
                 <span id="fHoldEndPreview" style="font-size:11.5px;color:var(--muted);"></span>
               </div>
-              <div class="field"><label for="fPaymentMethod">결제수단</label><input id="fPaymentMethod" class="input" placeholder="카드/계좌" /></div>
+              <div class="field"><label for="fPaymentMethod">결제수단 (카드/계좌)</label><input id="fPaymentMethod" class="input" type="text" lang="ko" placeholder="예: 현대카드, 신한카드" /></div>
               <div class="field"><label for="fBillingDay">결제일 (1~31)</label><input id="fBillingDay" class="input" type="number" min="1" max="31" placeholder="비워두면 미지정" /></div>
-              <div class="field"><label for="fDeviceSalePrice">단말기 판매/할부금 (원)</label><input id="fDeviceSalePrice" class="input" type="number" min="0" step="100" placeholder="0" /></div>
+              <div class="field"><label for="fDeviceSalePrice">휴대폰 판매값 (원)</label><input id="fDeviceSalePrice" class="input" type="number" min="0" step="100" placeholder="0" /></div>
             </div>
             <div class="field" style="margin-top:8px;margin-bottom:0;">
               <label for="fMemo">메모</label>
-              <textarea id="fMemo" class="textarea" placeholder="약정, 주의사항 등 메모"></textarea>
+              <textarea id="fMemo" class="textarea" lang="ko" placeholder="약정, 주의사항 등 메모"></textarea>
             </div>
           </div>
 
@@ -388,8 +398,8 @@
       </div>
       <div class="modal-body">
         <div class="field"><label for="quickImgLine">대상 회선 *</label><select id="quickImgLine" class="select"></select></div>
-        <div class="field"><label for="quickImgTitle">제목</label><input id="quickImgTitle" class="input" placeholder="예: 개통 문자, 요금제 안내" /></div>
-        <div class="field"><label for="quickImgMemo">메모</label><input id="quickImgMemo" class="input" placeholder="선택 입력" /></div>
+        <div class="field"><label for="quickImgTitle">제목</label><input id="quickImgTitle" class="input" type="text" lang="ko" placeholder="예: 개통 문자, 요금제 안내" /></div>
+        <div class="field"><label for="quickImgMemo">메모</label><input id="quickImgMemo" class="input" type="text" lang="ko" placeholder="선택 입력" /></div>
         <div class="field"><label for="quickImgFile">이미지 파일 *</label><input id="quickImgFile" class="input" type="file" accept="image/*" /></div>
       </div>
       <div class="modal-foot" style="justify-content:flex-end;">
@@ -422,7 +432,8 @@
   <div id="toastWrap"></div>
 
   <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyVstnLKXcidJZ46I6yAvb9hVJjAmxM2Ev9EGFqbZpGje21TG-terEIthGX2UNvtfalfw/exec';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyVstnLKXcidJZ46I6yAvb9hVJjAmxM2Ev9EGFqbZpGje21TG-terEIthGX2UNvtfalfw/exec'; // 여기에 기존 Apps Script /exec 주소를 입력하세요.
+
     const LS_URL = 'lm_api_url';
     const LS_TOKEN = 'lm_token';
     const LS_VIEW = 'lm_view_mode';
@@ -508,6 +519,10 @@
       $('statusText').textContent = text;
     }
 
+    function resolveApiUrl() {
+      return (DEFAULT_API_URL || state.apiUrl || sessionStorage.getItem(SS_URL) || localStorage.getItem(LS_URL) || '').trim();
+    }
+
     function saveCredentials(url, token, remember) {
       state.apiUrl = url;
       state.token = token;
@@ -525,14 +540,15 @@
     }
 
     function loadCredentials() {
-      const url = sessionStorage.getItem(SS_URL) || localStorage.getItem(LS_URL) || DEFAULT_API_URL;
+      const url = resolveApiUrl();
       const token = sessionStorage.getItem(SS_TOKEN) || localStorage.getItem(LS_TOKEN) || '';
       return { url, token, remembered: Boolean(localStorage.getItem(LS_TOKEN)) };
     }
 
     async function apiCall(action, payload = {}, override = null) {
-      const apiUrl = (override?.apiUrl ?? state.apiUrl).trim();
+      const apiUrl = (override?.apiUrl ?? resolveApiUrl()).trim();
       const token = override?.token ?? state.token;
+      if (!apiUrl) throw new Error('DEFAULT_API_URL(/exec)이 비어 있습니다.');
       const res = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -583,14 +599,23 @@
       }
     }
 
+    // 순수익 = 휴대폰 판매값 + 사은품 합계 - 누적 요금
     function calcLineMetrics(l) {
       const paySum = (l.payments || []).reduce((s, p) => s + Number(p.amount || 0), 0);
       const giftAll = (l.gifts || []).reduce((s, g) => s + Number(g.amount || 0), 0);
       const giftRecv = (l.gifts || []).filter((g) => g.received).reduce((s, g) => s + Number(g.amount || 0), 0);
       const activeAddons = (l.addons || []).filter((a) => !a.cancelled);
+      const deviceSalePrice = Number(l.deviceSalePrice || 0);
       const holdEnd = addDaysStr(l.openDate, l.minHoldDays);
       const holdLeft = holdEnd ? diffDaysFromToday(holdEnd) : null;
-      return { paySum, giftAll, giftRecv, activeAddons, holdEnd, holdLeft, netCost: paySum - giftAll };
+      const netProfit = deviceSalePrice + giftAll - paySum;
+      return { paySum, giftAll, giftRecv, activeAddons, deviceSalePrice, holdEnd, holdLeft, netProfit };
+    }
+
+    function profitClass(val) {
+      if (val > 0) return 'profit-pos';
+      if (val < 0) return 'profit-neg';
+      return '';
     }
 
     function collectAlerts() {
@@ -645,7 +670,7 @@
         if (!q) return true;
         const phoneFmt = formatPhone(l.phone);
         const phoneDigits = String(l.phone || '').replace(/\D/g, '');
-        const hay = `${phoneFmt} ${phoneDigits} ${l.carrier} ${l.network} ${l.owner} ${l.device} ${l.planName} ${l.memo}`.toLowerCase();
+        const hay = `${phoneFmt} ${phoneDigits} ${l.carrier} ${l.network} ${l.owner} ${l.paymentMethod} ${l.device} ${l.planName} ${l.memo}`.toLowerCase();
         return hay.includes(q) || (qDigits && phoneDigits.includes(qDigits));
       });
     }
@@ -654,6 +679,8 @@
       renderKpi();
       renderAlerts();
       renderLines();
+      renderGroupSummary('ownersSummary', (l) => (l.owner || '').trim() || '명의 미지정');
+      renderGroupSummary('paymentsSummary', (l) => (l.paymentMethod || '').trim() || '결제수단 미지정');
       renderGalleryFilter();
       renderGallery();
     }
@@ -663,12 +690,16 @@
       const monthlyBase = active.reduce((s, l) => s + Number(l.baseFee || 0), 0);
       const totalPay = state.lines.reduce((s, l) => s + calcLineMetrics(l).paySum, 0);
       const totalGift = state.lines.reduce((s, l) => s + calcLineMetrics(l).giftAll, 0);
+      const totalSale = state.lines.reduce((s, l) => s + calcLineMetrics(l).deviceSalePrice, 0);
+      const totalProfit = totalSale + totalGift - totalPay;
       const imgCount = state.lines.reduce((s, l) => s + (l.images ? l.images.length : 0), 0);
+
       $('kpiGrid').innerHTML = `
         <div class="kpi"><div class="k-label">사용중 / 전체 회선</div><div class="k-val">${active.length} / ${state.lines.length}</div></div>
         <div class="kpi"><div class="k-label">월 기본요금 합계</div><div class="k-val">${fmtWon(monthlyBase)}</div></div>
-        <div class="kpi"><div class="k-label">누적 요금 / 사은품</div><div class="k-val" style="font-size:15px;">${fmtWon(totalPay)} / ${fmtWon(totalGift)}</div></div>
-        <div class="kpi"><div class="k-label">순비용 (요금-사은품)</div><div class="k-val" style="color:${totalPay - totalGift <= 0 ? 'var(--ok)' : 'var(--text)'};">${fmtWon(totalPay - totalGift)}</div></div>
+        <div class="kpi"><div class="k-label">단말판매 + 사은품</div><div class="k-val" style="font-size:15px;">${fmtWon(totalSale + totalGift)}</div></div>
+        <div class="kpi"><div class="k-label">누적 요금</div><div class="k-val" style="font-size:15px;">${fmtWon(totalPay)}</div></div>
+        <div class="kpi"><div class="k-label">총 순수익</div><div class="k-val ${profitClass(totalProfit)}">${fmtWon(totalProfit)}</div></div>
         <div class="kpi"><div class="k-label">캡쳐본</div><div class="k-val">${imgCount}장</div></div>
       `;
     }
@@ -709,9 +740,9 @@
             <table>
               <thead>
                 <tr>
-                  <th>회선번호</th><th>통신사 / 망</th><th>명의자</th><th>요금제</th>
-                  <th class="num">기본요금</th><th>개통일 / 유지</th><th>상태</th>
-                  <th class="num">누적요금</th><th class="num">사은품</th><th>사진</th>
+                  <th>회선번호</th><th>통신사 / 망</th><th>명의자</th><th>결제수단</th>
+                  <th class="num">단말판매</th><th class="num">사은품</th><th class="num">누적요금</th>
+                  <th class="num">순수익</th><th>개통일 / 유지</th><th>상태</th>
                 </tr>
               </thead>
               <tbody>
@@ -721,13 +752,13 @@
                     <td><strong>${esc(displayPhone(l.phone))}</strong></td>
                     <td>${esc(l.carrier || '-')} ${l.network ? `<span class="badge b-net">${esc(l.network)}</span>` : ''}</td>
                     <td>${esc(l.owner || '-')}</td>
-                    <td>${esc(l.planName || '-')}</td>
-                    <td class="num">${fmtWon(l.baseFee)}</td>
+                    <td>${esc(l.paymentMethod || '-')}</td>
+                    <td class="num">${fmtWon(m.deviceSalePrice)}</td>
+                    <td class="num">${fmtWon(m.giftAll)}</td>
+                    <td class="num">${fmtWon(m.paySum)}</td>
+                    <td class="num ${profitClass(m.netProfit)}">${fmtWon(m.netProfit)}</td>
                     <td>${esc(l.openDate || '-')} ${holdBadgeHtml(l, m)}</td>
                     <td><span class="badge b-${esc(l.status)}">${esc(STATUS_LABEL[l.status] || l.status)}</span></td>
-                    <td class="num">${fmtWon(m.paySum)}</td>
-                    <td class="num">${fmtWon(m.giftAll)}</td>
-                    <td>${(l.images || []).length}장</td>
                   </tr>`;
                 }).join('')}
               </tbody>
@@ -742,18 +773,19 @@
                 <div class="line-head">
                   <div>
                     <h3 class="line-title">${esc(displayPhone(l.phone))}</h3>
-                    <div class="line-meta">${esc(l.carrier || '통신사 미입력')} · ${esc(l.owner || '명의자 미입력')} · ${esc(l.device || '기기 미입력')}</div>
+                    <div class="line-meta">${esc(l.carrier || '통신사 미입력')} · ${esc(l.owner || '명의자 미입력')} · ${esc(l.paymentMethod || '결제 미입력')}</div>
                   </div>
                   <div class="line-badges">
                     <span class="badge b-${esc(l.status)}">${esc(STATUS_LABEL[l.status] || l.status)}</span>
                     ${holdBadgeHtml(l, m)}
                   </div>
                 </div>
-                <div style="font-size:12.5px;color:#334155;">${esc(l.planName || '-')} ${l.network ? `<span class="badge b-net">${esc(l.network)}</span>` : ''} <span class="badge b-net">${esc(l.simType || 'USIM')}</span></div>
+                <div style="font-size:12.5px;color:#334155;">${esc(l.device || '-')} / ${esc(l.planName || '-')} ${l.network ? `<span class="badge b-net">${esc(l.network)}</span>` : ''}</div>
                 <div class="line-stats">
-                  <div><div class="s-lbl">기본요금</div><div class="s-val">${fmtWon(l.baseFee)}</div></div>
+                  <div><div class="s-lbl">단말판매</div><div class="s-val">${fmtWon(m.deviceSalePrice)}</div></div>
+                  <div><div class="s-lbl">사은품</div><div class="s-val">${fmtWon(m.giftAll)}</div></div>
                   <div><div class="s-lbl">누적요금</div><div class="s-val">${fmtWon(m.paySum)}</div></div>
-                  <div><div class="s-lbl">사은품 / 사진</div><div class="s-val">${fmtWon(m.giftAll)} / ${(l.images || []).length}</div></div>
+                  <div><div class="s-lbl">순수익</div><div class="s-val ${profitClass(m.netProfit)}">${fmtWon(m.netProfit)}</div></div>
                 </div>
               </div>`;
             }).join('')}
@@ -763,6 +795,48 @@
       box.querySelectorAll('[data-id]').forEach((el) => {
         el.onclick = () => openLineModal(el.dataset.id);
       });
+    }
+
+    function renderGroupSummary(containerId, keyFn) {
+      const box = $(containerId);
+      if (!state.lines.length) {
+        box.innerHTML = `<div class="empty" style="grid-column:1/-1;">집계할 회선 데이터가 없습니다.</div>`;
+        return;
+      }
+      const map = new Map();
+      state.lines.forEach((l) => {
+        const key = keyFn(l);
+        if (!map.has(key)) {
+          map.set(key, { key, count: 0, active: 0, baseFee: 0, sale: 0, gift: 0, pay: 0, profit: 0 });
+        }
+        const g = map.get(key);
+        const m = calcLineMetrics(l);
+        g.count += 1;
+        if (l.status === 'active') {
+          g.active += 1;
+          g.baseFee += Number(l.baseFee || 0);
+        }
+        g.sale += m.deviceSalePrice;
+        g.gift += m.giftAll;
+        g.pay += m.paySum;
+        g.profit += m.netProfit;
+      });
+
+      const groups = [...map.values()].sort((a, b) => b.profit - a.profit);
+      box.innerHTML = groups.map((g) => `
+        <div class="summary-card">
+          <h3>
+            <span>${esc(g.key)}</span>
+            <span class="badge b-net">${g.active}/${g.count}회선</span>
+          </h3>
+          <div class="summary-rows">
+            <div><div class="lbl">월 기본요금</div><div class="val">${fmtWon(g.baseFee)}</div></div>
+            <div><div class="lbl">단말판매 + 사은품</div><div class="val">${fmtWon(g.sale + g.gift)}</div></div>
+            <div><div class="lbl">누적 요금</div><div class="val">${fmtWon(g.pay)}</div></div>
+            <div><div class="lbl">순수익</div><div class="val ${profitClass(g.profit)}">${fmtWon(g.profit)}</div></div>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderGalleryFilter() {
@@ -816,7 +890,16 @@
       });
     }
 
-    /* 모달 */
+    function updateModalProfitBadge() {
+      const sale = Number($('fDeviceSalePrice').value || 0);
+      const gift = state.modalGifts.reduce((s, g) => s + Number(g.amount || 0), 0);
+      const pay = state.modalPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const profit = sale + gift - pay;
+      const badge = $('modalProfitBadge');
+      badge.className = `sub-sum ${profitClass(profit)}`;
+      badge.textContent = `순수익 ${fmtWon(profit)} (판매 ${fmtWon(sale)} + 사은품 ${fmtWon(gift)} - 요금 ${fmtWon(pay)})`;
+    }
+
     function openLineModal(lineId = null) {
       const l = lineId ? state.lines.find((x) => x.id === lineId) : null;
       state.editingId = l ? l.id : null;
@@ -846,6 +929,7 @@
       renderPaymentsList();
       renderGiftsList();
       renderAddonsList();
+      updateModalProfitBadge();
       renderModalImages();
 
       $('deleteLineBtn').classList.toggle('hidden', !l);
@@ -876,7 +960,7 @@
         <div class="sub-row pay-row">
           <input class="input" type="date" data-p="${i}" data-k="paidDate" value="${esc(p.paidDate || '')}" />
           <input class="input" type="number" min="0" step="10" placeholder="금액" data-p="${i}" data-k="amount" value="${esc(p.amount ?? '')}" />
-          <input class="input span-2" type="text" placeholder="메모" data-p="${i}" data-k="memo" value="${esc(p.memo || '')}" />
+          <input class="input span-2" type="text" lang="ko" placeholder="메모" data-p="${i}" data-k="memo" value="${esc(p.memo || '')}" />
           <button class="btn btn-err btn-sm" type="button" data-p-del="${i}">삭제</button>
         </div>
       `).join('');
@@ -887,10 +971,11 @@
           state.modalPayments[i][k] = k === 'amount' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
           const total = state.modalPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
           $('paymentsSum').textContent = `· 합계 ${fmtWon(total)}`;
+          updateModalProfitBadge();
         };
       });
       box.querySelectorAll('[data-p-del]').forEach((el) => {
-        el.onclick = () => { state.modalPayments.splice(Number(el.dataset.pDel), 1); renderPaymentsList(); };
+        el.onclick = () => { state.modalPayments.splice(Number(el.dataset.pDel), 1); renderPaymentsList(); updateModalProfitBadge(); };
       });
     }
 
@@ -906,10 +991,10 @@
       box.innerHTML = state.modalGifts.map((g, i) => `
         <div class="sub-row gift-row">
           <input class="input" type="date" data-g="${i}" data-k="giftDate" value="${esc(g.giftDate || '')}" />
-          <input class="input" type="text" placeholder="사은품명" data-g="${i}" data-k="name" value="${esc(g.name || '')}" />
+          <input class="input" type="text" lang="ko" placeholder="사은품명" data-g="${i}" data-k="name" value="${esc(g.name || '')}" />
           <input class="input" type="number" min="0" step="100" placeholder="금액" data-g="${i}" data-k="amount" value="${esc(g.amount ?? '')}" />
           <label class="mini-check"><input type="checkbox" data-g="${i}" data-k="received" ${g.received ? 'checked' : ''} />수령</label>
-          <input class="input" type="text" placeholder="메모" data-g="${i}" data-k="memo" value="${esc(g.memo || '')}" />
+          <input class="input" type="text" lang="ko" placeholder="메모" data-g="${i}" data-k="memo" value="${esc(g.memo || '')}" />
           <button class="btn btn-err btn-sm" type="button" data-g-del="${i}">삭제</button>
         </div>
       `).join('');
@@ -917,6 +1002,7 @@
         const total = state.modalGifts.reduce((s, g) => s + Number(g.amount || 0), 0);
         const r = state.modalGifts.filter((g) => g.received).reduce((s, g) => s + Number(g.amount || 0), 0);
         $('giftsSum').textContent = `· 총 ${fmtWon(total)} (수령 ${fmtWon(r)})`;
+        updateModalProfitBadge();
       };
       box.querySelectorAll('[data-g]').forEach((el) => {
         const handler = () => {
@@ -931,7 +1017,7 @@
         el.onchange = handler;
       });
       box.querySelectorAll('[data-g-del]').forEach((el) => {
-        el.onclick = () => { state.modalGifts.splice(Number(el.dataset.gDel), 1); renderGiftsList(); };
+        el.onclick = () => { state.modalGifts.splice(Number(el.dataset.gDel), 1); renderGiftsList(); updateModalProfitBadge(); };
       });
     }
 
@@ -945,11 +1031,11 @@
       }
       box.innerHTML = state.modalAddons.map((a, i) => `
         <div class="sub-row addon-row">
-          <input class="input" type="text" placeholder="부가서비스명" data-a="${i}" data-k="name" value="${esc(a.name || '')}" />
+          <input class="input" type="text" lang="ko" placeholder="부가서비스명" data-a="${i}" data-k="name" value="${esc(a.name || '')}" />
           <input class="input" type="number" min="0" step="10" placeholder="요금" data-a="${i}" data-k="fee" value="${esc(a.fee ?? '')}" />
           <input class="input" type="date" title="해지 예정일" data-a="${i}" data-k="cancelDueDate" value="${esc(a.cancelDueDate || '')}" />
           <label class="mini-check"><input type="checkbox" data-a="${i}" data-k="cancelled" ${a.cancelled ? 'checked' : ''} />해지됨</label>
-          <input class="input" type="text" placeholder="메모" data-a="${i}" data-k="memo" value="${esc(a.memo || '')}" />
+          <input class="input" type="text" lang="ko" placeholder="메모" data-a="${i}" data-k="memo" value="${esc(a.memo || '')}" />
           <button class="btn btn-err btn-sm" type="button" data-a-del="${i}">삭제</button>
         </div>
       `).join('');
@@ -1095,7 +1181,6 @@
       }
     }
 
-    /* 이미지 압축 · 업로드 · 조회 · 삭제 */
     function readImageForUpload(file) {
       return new Promise((resolve, reject) => {
         if (file.size > 10 * 1024 * 1024) return reject(new Error('10MB 이하 이미지만 업로드할 수 있습니다.'));
@@ -1218,7 +1303,6 @@
       $('quickImgModal').classList.remove('hidden');
     }
 
-    /* CSV · JSON 백업 */
     const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
     function downloadBlob(name, content, type) {
@@ -1311,7 +1395,7 @@
     }
 
     function exportJson() {
-      const payload = { version: 'v5.2', exportedAt: new Date().toISOString(), lines: state.lines };
+      const payload = { version: 'v5.3', exportedAt: new Date().toISOString(), lines: state.lines };
       downloadBlob(`회선매니저_${formatDateObj(new Date())}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
     }
 
@@ -1329,26 +1413,27 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ['lines', 'gallery', 'data'].forEach((t) => {
+      ['lines', 'owners', 'payments', 'gallery', 'data'].forEach((t) => {
         const cap = t[0].toUpperCase() + t.slice(1);
         $(`tab${cap}`).classList.toggle('active', tab === t);
         $(`view${cap}`).classList.toggle('hidden', tab !== t);
       });
+      if (tab === 'owners') renderGroupSummary('ownersSummary', (l) => (l.owner || '').trim() || '명의 미지정');
+      if (tab === 'payments') renderGroupSummary('paymentsSummary', (l) => (l.paymentMethod || '').trim() || '결제수단 미지정');
       if (tab === 'gallery') { renderGalleryFilter(); renderGallery(); }
     }
 
-    /* 이벤트 연결 */
     function bindEvents() {
       $('loginForm').onsubmit = async (e) => {
         e.preventDefault();
-        const url = (DEFAULT_API_URL || state.apiUrl || localStorage.getItem(LS_URL) || '').trim();
+        const url = resolveApiUrl();
+        const token = $('loginToken').value.trim();
+        const remember = $('loginRemember').checked;
         if (!url) {
-          $('loginErr').textContent = 'index.html의 DEFAULT_API_URL이 비어 있습니다.';
+          $('loginErr').textContent = 'index.html의 DEFAULT_API_URL(/exec)을 먼저 입력하세요.';
           $('loginErr').classList.remove('hidden');
           return;
         }
-        const token = $('loginToken').value;
-        const remember = $('loginRemember').checked;
         $('loginBtn').disabled = true;
         $('loginErr').classList.add('hidden');
         try {
@@ -1375,10 +1460,16 @@
       $('logoutBtn').onclick = () => logout();
 
       $('tabLines').onclick = () => switchTab('lines');
+      $('tabOwners').onclick = () => switchTab('owners');
+      $('tabPayments').onclick = () => switchTab('payments');
       $('tabGallery').onclick = () => switchTab('gallery');
       $('tabData').onclick = () => switchTab('data');
 
-      $('searchInput').oninput = renderLines;
+      let searchComposing = false;
+      $('searchInput').addEventListener('compositionstart', () => { searchComposing = true; });
+      $('searchInput').addEventListener('compositionend', () => { searchComposing = false; renderLines(); });
+      $('searchInput').addEventListener('input', () => { if (!searchComposing) renderLines(); });
+
       $('statusFilter').onchange = renderLines;
       $('networkFilter').onchange = renderLines;
       $('viewToggleBtn').onclick = () => {
@@ -1387,12 +1478,23 @@
         renderLines();
       };
 
-      $('fPhone').addEventListener('input', (e) => { e.target.value = formatPhone(e.target.value); });
+      let phoneComposing = false;
+      $('fPhone').addEventListener('compositionstart', () => { phoneComposing = true; });
+      $('fPhone').addEventListener('compositionend', (e) => {
+        phoneComposing = false;
+        e.target.value = formatPhone(e.target.value);
+      });
+      $('fPhone').addEventListener('input', (e) => {
+        if (!phoneComposing) e.target.value = formatPhone(e.target.value);
+      });
+      $('fPhone').addEventListener('blur', (e) => { e.target.value = formatPhone(e.target.value); });
+
+      $('fDeviceSalePrice').addEventListener('input', updateModalProfitBadge);
       $('fOpenDate').onchange = updateHoldPreview;
       $('fMinHoldDays').oninput = updateHoldPreview;
 
-      $('addPaymentBtn').onclick = () => { state.modalPayments.push({ id: uid('pay'), paidDate: formatDateObj(new Date()), amount: Number($('fBaseFee').value || 0), memo: '' }); renderPaymentsList(); };
-      $('addGiftBtn').onclick = () => { state.modalGifts.push({ id: uid('gift'), giftDate: formatDateObj(new Date()), name: '', amount: 0, received: false, memo: '' }); renderGiftsList(); };
+      $('addPaymentBtn').onclick = () => { state.modalPayments.push({ id: uid('pay'), paidDate: formatDateObj(new Date()), amount: Number($('fBaseFee').value || 0), memo: '' }); renderPaymentsList(); updateModalProfitBadge(); };
+      $('addGiftBtn').onclick = () => { state.modalGifts.push({ id: uid('gift'), giftDate: formatDateObj(new Date()), name: '', amount: 0, received: false, memo: '' }); renderGiftsList(); updateModalProfitBadge(); };
       $('addAddonBtn').onclick = () => { state.modalAddons.push({ id: uid('addon'), name: '', fee: 0, cancelDueDate: '', cancelled: false, memo: '' }); renderAddonsList(); };
 
       $('lineModalClose').onclick = closeLineModal;
@@ -1482,7 +1584,6 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
       const saved = loadCredentials();
-      $('loginRemember').checked = saved.remembered;
       if (saved.url && saved.token) {
         state.apiUrl = saved.url;
         state.token = saved.token;
