@@ -1341,7 +1341,12 @@
     function bindEvents() {
       $('loginForm').onsubmit = async (e) => {
         e.preventDefault();
-        const url = $('loginUrl').value.trim();
+        const url = (DEFAULT_API_URL || state.apiUrl || localStorage.getItem(LS_URL) || '').trim();
+        if (!url) {
+          $('loginErr').textContent = 'index.html의 DEFAULT_API_URL이 비어 있습니다.';
+          $('loginErr').classList.remove('hidden');
+          return;
+        }
         const token = $('loginToken').value;
         const remember = $('loginRemember').checked;
         $('loginBtn').disabled = true;
@@ -1477,7 +1482,6 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
       const saved = loadCredentials();
-      $('loginUrl').value = saved.url;
       $('loginRemember').checked = saved.remembered;
       if (saved.url && saved.token) {
         state.apiUrl = saved.url;
