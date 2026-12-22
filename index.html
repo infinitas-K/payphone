@@ -72,9 +72,23 @@
     .kpi .k-val { font-size: 19px; font-weight: 800; margin-top: 3px; }
     .alert-box { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .alert-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; font-size: 13px; cursor: pointer; border: 1px solid transparent; }
+    .alert-item.ok { background: var(--ok-soft); border-color: #a7f3d0; color: var(--ok); }
     .alert-item.warn { background: var(--warn-soft); border-color: #fde68a; color: #92400e; }
     .alert-item.err { background: var(--err-soft); border-color: #fecaca; color: #991b1b; }
     .alert-item.info { background: var(--pri-soft); border-color: #c7d2fe; color: #312e81; }
+
+    .schedule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .schedule-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .schedule-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .schedule-head h3 { margin: 0; font-size: 14.5px; }
+    .schedule-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
+    .schedule-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: #f8fafc; cursor: pointer; }
+    .schedule-row:hover { border-color: #a5b4fc; background: #eef2ff; }
+    .schedule-main { min-width: 0; }
+    .schedule-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .schedule-sub { font-size: 11.5px; color: var(--muted); }
+    .schedule-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; font-size: 12px; font-weight: 700; }
+    @media (max-width: 760px) { .schedule-grid { grid-template-columns: 1fr; } }
 
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
     .toolbar .search { flex: 1 1 220px; }
@@ -212,8 +226,24 @@
       <section id="viewLines">
         <div id="kpiGrid" class="kpi-grid"></div>
         <div id="alertBox" class="alert-box"></div>
+        <div id="scheduleBoard" class="schedule-grid">
+          <div class="schedule-card">
+            <div class="schedule-head">
+              <h3>회선 해지 가능일자</h3>
+              <span id="holdBoardCount" class="badge b-net">0건</span>
+            </div>
+            <div id="holdBoardList" class="schedule-list"></div>
+          </div>
+          <div class="schedule-card">
+            <div class="schedule-head">
+              <h3>미해지 부가서비스</h3>
+              <span id="addonBoardCount" class="badge b-net">0건</span>
+            </div>
+            <div id="addonBoardList" class="schedule-list"></div>
+          </div>
+        </div>
         <div class="toolbar">
-          <input id="searchInput" class="input search" type="search" lang="ko" placeholder="번호, 통신사, 명의자, 기기 검색..." />
+          <input id="searchInput" class="input search" type="search" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="번호, 통신사, 명의자, 기기 검색..." />
           <select id="statusFilter" class="select">
             <option value="all">상태 전체</option>
             <option value="active">사용중</option>
@@ -303,7 +333,7 @@
             </div>
             <div class="form-grid">
               <div class="field"><label for="fPhone">회선번호 *</label><input id="fPhone" class="input" type="tel" inputmode="tel" placeholder="01012345678" required /></div>
-              <div class="field"><label for="fOwner">명의자</label><input id="fOwner" class="input" type="text" lang="ko" placeholder="예: 본인, 아내" /></div>
+              <div class="field"><label for="fOwner">명의자</label><input id="fOwner" class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="예: 본인, 아내" /></div>
               <div class="field">
                 <label for="fStatus">상태</label>
                 <select id="fStatus" class="select">
@@ -313,10 +343,10 @@
                   <option value="closed">해지</option>
                 </select>
               </div>
-              <div class="field"><label for="fCarrier">통신사</label><input id="fCarrier" class="input" type="text" lang="ko" placeholder="예: 모빙, 프리티" /></div>
+              <div class="field"><label for="fCarrier">통신사</label><input id="fCarrier" class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="예: 모빙, 프리티" /></div>
               <div class="field">
                 <label for="fNetwork">망</label>
-                <input id="fNetwork" class="input" type="text" list="networkList" placeholder="SKT / KT / LG U+" />
+                <input id="fNetwork" class="input" type="text" list="networkList" lang="ko" placeholder="SKT / KT / LG U+" />
                 <datalist id="networkList"><option value="SKT"></option><option value="KT"></option><option value="LG U+"></option></datalist>
               </div>
               <div class="field">
@@ -326,8 +356,8 @@
                   <option value="eSIM">eSIM</option>
                 </select>
               </div>
-              <div class="field"><label for="fDevice">기기</label><input id="fDevice" class="input" type="text" lang="ko" placeholder="예: 갤럭시 S26+" /></div>
-              <div class="field"><label for="fPlanName">요금제명</label><input id="fPlanName" class="input" type="text" lang="ko" /></div>
+              <div class="field"><label for="fDevice">기기</label><input id="fDevice" class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="예: 갤럭시 S26+" /></div>
+              <div class="field"><label for="fPlanName">요금제명</label><input id="fPlanName" class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" /></div>
               <div class="field"><label for="fBaseFee">기본 요금 (원)</label><input id="fBaseFee" class="input" type="number" min="0" step="10" placeholder="0" /></div>
               <div class="field"><label for="fOpenDate">개통일</label><input id="fOpenDate" class="input" type="date" /></div>
               <div class="field">
@@ -335,13 +365,13 @@
                 <input id="fMinHoldDays" class="input" type="number" min="0" placeholder="예: 90, 180" />
                 <span id="fHoldEndPreview" style="font-size:11.5px;color:var(--muted);"></span>
               </div>
-              <div class="field"><label for="fPaymentMethod">결제수단 (카드/계좌)</label><input id="fPaymentMethod" class="input" type="text" lang="ko" placeholder="예: 현대카드, 신한카드" /></div>
+              <div class="field"><label for="fPaymentMethod">결제수단 / 결제용도</label><input id="fPaymentMethod" class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="예: 현대카드, 공과금용" /></div>
               <div class="field"><label for="fBillingDay">결제일 (1~31)</label><input id="fBillingDay" class="input" type="number" min="1" max="31" placeholder="비워두면 미지정" /></div>
               <div class="field"><label for="fDeviceSalePrice">휴대폰 판매값 (원)</label><input id="fDeviceSalePrice" class="input" type="number" min="0" step="100" placeholder="0" /></div>
             </div>
             <div class="field" style="margin-top:8px;margin-bottom:0;">
               <label for="fMemo">메모</label>
-              <textarea id="fMemo" class="textarea" lang="ko" placeholder="약정, 주의사항 등 메모"></textarea>
+              <textarea id="fMemo" class="textarea" lang="ko" inputmode="text" autocapitalize="off" placeholder="약정, 주의사항 등 메모"></textarea>
             </div>
           </div>
 
@@ -398,8 +428,8 @@
       </div>
       <div class="modal-body">
         <div class="field"><label for="quickImgLine">대상 회선 *</label><select id="quickImgLine" class="select"></select></div>
-        <div class="field"><label for="quickImgTitle">제목</label><input id="quickImgTitle" class="input" type="text" lang="ko" placeholder="예: 개통 문자, 요금제 안내" /></div>
-        <div class="field"><label for="quickImgMemo">메모</label><input id="quickImgMemo" class="input" type="text" lang="ko" placeholder="선택 입력" /></div>
+        <div class="field"><label for="quickImgTitle">제목</label><input id="quickImgTitle" class="input" type="text" lang="ko" inputmode="text" placeholder="예: 개통 문자, 요금제 안내" /></div>
+        <div class="field"><label for="quickImgMemo">메모</label><input id="quickImgMemo" class="input" type="text" lang="ko" inputmode="text" placeholder="선택 입력" /></div>
         <div class="field"><label for="quickImgFile">이미지 파일 *</label><input id="quickImgFile" class="input" type="file" accept="image/*" /></div>
       </div>
       <div class="modal-foot" style="justify-content:flex-end;">
@@ -466,6 +496,25 @@
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtWon = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
     const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+    // 한글/텍스트 입력 요소에 IME 조합 가드 부착 (전체 리렌더링/값 덮어쓰기 방지)
+    function bindImeText(el, onCommit) {
+      if (!el) return;
+      let composing = false;
+      el.addEventListener('compositionstart', () => { composing = true; });
+      el.addEventListener('compositionend', (e) => {
+        composing = false;
+        onCommit(e.target.value, true);
+      });
+      el.addEventListener('input', (e) => {
+        if (composing || e.isComposing) return;
+        onCommit(e.target.value, false);
+      });
+      el.addEventListener('change', (e) => {
+        if (composing || e.isComposing) return;
+        onCommit(e.target.value, true);
+      });
+    }
 
     const formatPhone = (raw) => {
       const d = String(raw || '').replace(/\D/g, '').slice(0, 12);
@@ -621,30 +670,36 @@
     function collectAlerts() {
       const alerts = [];
       state.lines.forEach((l) => {
+        if (l.status !== 'active') return;
         const phoneLabel = displayPhone(l.phone);
-        if (l.status === 'active') {
-          const m = calcLineMetrics(l);
-          if (m.holdLeft !== null && m.holdLeft >= 0 && m.holdLeft <= 14) {
-            alerts.push({
-              level: m.holdLeft <= 3 ? 'warn' : 'info',
-              lineId: l.id,
-              text: `[유지기간 D-${m.holdLeft}] ${phoneLabel} · 해제일 ${m.holdEnd}`,
-            });
-          }
-          m.activeAddons.forEach((a) => {
-            if (!a.cancelDueDate) return;
-            const left = diffDaysFromToday(a.cancelDueDate);
-            if (left !== null && left <= 7) {
-              alerts.push({
-                level: left < 0 ? 'err' : 'warn',
-                lineId: l.id,
-                text: left < 0
-                  ? `[부가서비스 기한 초과 ${Math.abs(left)}일] ${phoneLabel} · ${a.name || '부가서비스'}`
-                  : `[부가서비스 해지 D-${left}] ${phoneLabel} · ${a.name || '부가서비스'} (${a.cancelDueDate})`,
-              });
-            }
+        const m = calcLineMetrics(l);
+
+        if (m.holdEnd) {
+          const canCancel = m.holdLeft !== null && m.holdLeft <= 0;
+          const urgent = m.holdLeft !== null && m.holdLeft > 0 && m.holdLeft <= 14;
+          alerts.push({
+            level: canCancel ? 'ok' : (urgent ? 'warn' : 'info'),
+            lineId: l.id,
+            text: canCancel
+              ? `[회선 해지 가능] ${phoneLabel} · ${m.holdEnd}부터 가능`
+              : `[해지 가능일 ${m.holdEnd}] ${phoneLabel} · D-${m.holdLeft}`,
           });
         }
+
+        m.activeAddons.forEach((a) => {
+          const due = a.cancelDueDate || '기한 미입력';
+          const left = a.cancelDueDate ? diffDaysFromToday(a.cancelDueDate) : null;
+          alerts.push({
+            level: left !== null && left < 0 ? 'err' : (left !== null && left <= 7 ? 'warn' : 'info'),
+            lineId: l.id,
+            text: left === null
+              ? `[부가서비스] ${phoneLabel} · ${a.name || '부가서비스'} (${fmtWon(a.fee)}/월, 예정일 미입력)`
+              : left < 0
+                ? `[부가서비스 해지 초과 ${Math.abs(left)}일] ${phoneLabel} · ${a.name || '부가서비스'} (${due})`
+                : `[부가서비스 해지 ${due}] ${phoneLabel} · ${a.name || '부가서비스'} (D-${left})`,
+          });
+        });
+
         (l.gifts || []).forEach((g) => {
           if (!g.received) {
             alerts.push({
@@ -678,6 +733,7 @@
     function renderAll() {
       renderKpi();
       renderAlerts();
+      renderScheduleBoard();
       renderLines();
       renderGroupSummary('ownersSummary', (l) => (l.owner || '').trim() || '명의 미지정');
       renderGroupSummary('paymentsSummary', (l) => (l.paymentMethod || '').trim() || '결제수단 미지정');
@@ -707,7 +763,7 @@
     function renderAlerts() {
       const alerts = collectAlerts();
       if (!alerts.length) { $('alertBox').innerHTML = ''; return; }
-      $('alertBox').innerHTML = alerts.slice(0, 8).map((a) => `
+      $('alertBox').innerHTML = alerts.slice(0, 6).map((a) => `
         <div class="alert-item ${a.level}" data-open-line="${esc(a.lineId)}">
           <span>${esc(a.text)}</span><span style="font-size:12px;">열기 ›</span>
         </div>
@@ -717,9 +773,98 @@
       });
     }
 
+    function renderScheduleBoard() {
+      const holdBox = $('holdBoardList');
+      const addonBox = $('addonBoardList');
+      if (!holdBox || !addonBox) return;
+
+      const holdItems = [];
+      const addonItems = [];
+
+      state.lines.forEach((l) => {
+        if (l.status !== 'active') return;
+        const m = calcLineMetrics(l);
+        const phone = displayPhone(l.phone);
+
+        if (m.holdEnd) {
+          holdItems.push({
+            lineId: l.id,
+            phone,
+            meta: `${l.carrier || '-'} · ${l.owner || '명의 미지정'} · 개통 ${l.openDate || '-'}`,
+            holdEnd: m.holdEnd,
+            holdLeft: m.holdLeft,
+          });
+        }
+
+        (l.addons || []).filter((a) => !a.cancelled).forEach((a) => {
+          const left = a.cancelDueDate ? diffDaysFromToday(a.cancelDueDate) : null;
+          addonItems.push({
+            lineId: l.id,
+            phone,
+            name: a.name || '부가서비스',
+            fee: Number(a.fee || 0),
+            due: a.cancelDueDate || '',
+            left,
+          });
+        });
+      });
+
+      holdItems.sort((a, b) => (a.holdLeft ?? 999999) - (b.holdLeft ?? 999999));
+      addonItems.sort((a, b) => (a.left ?? 999999) - (b.left ?? 999999));
+
+      $('holdBoardCount').textContent = `${holdItems.length}건`;
+      $('addonBoardCount').textContent = `${addonItems.length}건`;
+
+      holdBox.innerHTML = holdItems.length
+        ? holdItems.map((it) => {
+            const done = it.holdLeft !== null && it.holdLeft <= 0;
+            const badge = done
+              ? `<span class="badge b-hold-ok">해지 가능</span>`
+              : `<span class="badge b-hold-wait">D-${it.holdLeft}</span>`;
+            return `
+              <div class="schedule-row" data-line-id="${esc(it.lineId)}">
+                <div class="schedule-main">
+                  <div class="schedule-title">${esc(it.phone)}</div>
+                  <div class="schedule-sub">${esc(it.meta)}</div>
+                </div>
+                <div class="schedule-side">
+                  <span>${esc(it.holdEnd)}</span>
+                  ${badge}
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="schedule-sub">유지기간이 입력된 사용중 회선이 없습니다.</div>`;
+
+      addonBox.innerHTML = addonItems.length
+        ? addonItems.map((it) => {
+            let badge = `<span class="badge b-net">기한 미입력</span>`;
+            if (it.left !== null) {
+              if (it.left < 0) badge = `<span class="badge b-closed">초과 ${Math.abs(it.left)}일</span>`;
+              else if (it.left <= 7) badge = `<span class="badge b-paused">D-${it.left}</span>`;
+              else badge = `<span class="badge b-active">D-${it.left}</span>`;
+            }
+            return `
+              <div class="schedule-row" data-line-id="${esc(it.lineId)}">
+                <div class="schedule-main">
+                  <div class="schedule-title">${esc(it.phone)} · ${esc(it.name)}</div>
+                  <div class="schedule-sub">월 ${esc(fmtWon(it.fee))}</div>
+                </div>
+                <div class="schedule-side">
+                  <span>${esc(it.due || '-')}</span>
+                  ${badge}
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="schedule-sub">미해지 부가서비스가 없습니다.</div>`;
+
+      $('scheduleBoard').querySelectorAll('[data-line-id]').forEach((el) => {
+        el.onclick = () => openLineModal(el.dataset.lineId);
+      });
+    }
+
     function holdBadgeHtml(l, m) {
       if (l.status !== 'active' || m.holdLeft === null) return '';
-      if (m.holdLeft < 0) return `<span class="badge b-hold-ok">유지완료</span>`;
+      if (m.holdLeft <= 0) return `<span class="badge b-hold-ok">해지가능</span>`;
       return `<span class="badge b-hold-wait">D-${m.holdLeft}</span>`;
     }
 
@@ -742,7 +887,7 @@
                 <tr>
                   <th>회선번호</th><th>통신사 / 망</th><th>명의자</th><th>결제수단</th>
                   <th class="num">단말판매</th><th class="num">사은품</th><th class="num">누적요금</th>
-                  <th class="num">순수익</th><th>개통일 / 유지</th><th>상태</th>
+                  <th class="num">순수익</th><th>해지가능일</th><th>상태</th>
                 </tr>
               </thead>
               <tbody>
@@ -757,7 +902,7 @@
                     <td class="num">${fmtWon(m.giftAll)}</td>
                     <td class="num">${fmtWon(m.paySum)}</td>
                     <td class="num ${profitClass(m.netProfit)}">${fmtWon(m.netProfit)}</td>
-                    <td>${esc(l.openDate || '-')} ${holdBadgeHtml(l, m)}</td>
+                    <td>${esc(m.holdEnd || '-')} ${holdBadgeHtml(l, m)}</td>
                     <td><span class="badge b-${esc(l.status)}">${esc(STATUS_LABEL[l.status] || l.status)}</span></td>
                   </tr>`;
                 }).join('')}
@@ -780,7 +925,7 @@
                     ${holdBadgeHtml(l, m)}
                   </div>
                 </div>
-                <div style="font-size:12.5px;color:#334155;">${esc(l.device || '-')} / ${esc(l.planName || '-')} ${l.network ? `<span class="badge b-net">${esc(l.network)}</span>` : ''}</div>
+                <div style="font-size:12.5px;color:#334155;">${esc(l.device || '-')} / ${esc(l.planName || '-')} · 해지가능 ${esc(m.holdEnd || '-')}</div>
                 <div class="line-stats">
                   <div><div class="s-lbl">단말판매</div><div class="s-val">${fmtWon(m.deviceSalePrice)}</div></div>
                   <div><div class="s-lbl">사은품</div><div class="s-val">${fmtWon(m.giftAll)}</div></div>
@@ -945,7 +1090,7 @@
       const end = addDaysStr($('fOpenDate').value, $('fMinHoldDays').value);
       if (!end) { $('fHoldEndPreview').textContent = ''; return; }
       const left = diffDaysFromToday(end);
-      $('fHoldEndPreview').textContent = left < 0 ? `유지 종료: ${end} (완료)` : `유지 종료: ${end} (D-${left})`;
+      $('fHoldEndPreview').textContent = left <= 0 ? `해지 가능일: ${end} (가능)` : `해지 가능일: ${end} (D-${left})`;
     }
 
     function renderPaymentsList() {
@@ -960,19 +1105,23 @@
         <div class="sub-row pay-row">
           <input class="input" type="date" data-p="${i}" data-k="paidDate" value="${esc(p.paidDate || '')}" />
           <input class="input" type="number" min="0" step="10" placeholder="금액" data-p="${i}" data-k="amount" value="${esc(p.amount ?? '')}" />
-          <input class="input span-2" type="text" lang="ko" placeholder="메모" data-p="${i}" data-k="memo" value="${esc(p.memo || '')}" />
+          <input class="input span-2" type="text" lang="ko" inputmode="text" autocapitalize="off" placeholder="메모" data-p="${i}" data-k="memo" value="${esc(p.memo || '')}" />
           <button class="btn btn-err btn-sm" type="button" data-p-del="${i}">삭제</button>
         </div>
       `).join('');
       box.querySelectorAll('[data-p]').forEach((el) => {
-        el.oninput = () => {
-          const i = Number(el.dataset.p);
-          const k = el.dataset.k;
-          state.modalPayments[i][k] = k === 'amount' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
-          const total = state.modalPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
-          $('paymentsSum').textContent = `· 합계 ${fmtWon(total)}`;
-          updateModalProfitBadge();
-        };
+        const i = Number(el.dataset.p);
+        const k = el.dataset.k;
+        if (k === 'memo') {
+          bindImeText(el, (val) => { state.modalPayments[i][k] = val; });
+        } else {
+          el.oninput = () => {
+            state.modalPayments[i][k] = k === 'amount' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
+            const total = state.modalPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+            $('paymentsSum').textContent = `· 합계 ${fmtWon(total)}`;
+            updateModalProfitBadge();
+          };
+        }
       });
       box.querySelectorAll('[data-p-del]').forEach((el) => {
         el.onclick = () => { state.modalPayments.splice(Number(el.dataset.pDel), 1); renderPaymentsList(); updateModalProfitBadge(); };
@@ -991,10 +1140,10 @@
       box.innerHTML = state.modalGifts.map((g, i) => `
         <div class="sub-row gift-row">
           <input class="input" type="date" data-g="${i}" data-k="giftDate" value="${esc(g.giftDate || '')}" />
-          <input class="input" type="text" lang="ko" placeholder="사은품명" data-g="${i}" data-k="name" value="${esc(g.name || '')}" />
+          <input class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" placeholder="사은품명" data-g="${i}" data-k="name" value="${esc(g.name || '')}" />
           <input class="input" type="number" min="0" step="100" placeholder="금액" data-g="${i}" data-k="amount" value="${esc(g.amount ?? '')}" />
           <label class="mini-check"><input type="checkbox" data-g="${i}" data-k="received" ${g.received ? 'checked' : ''} />수령</label>
-          <input class="input" type="text" lang="ko" placeholder="메모" data-g="${i}" data-k="memo" value="${esc(g.memo || '')}" />
+          <input class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" placeholder="메모" data-g="${i}" data-k="memo" value="${esc(g.memo || '')}" />
           <button class="btn btn-err btn-sm" type="button" data-g-del="${i}">삭제</button>
         </div>
       `).join('');
@@ -1005,16 +1154,20 @@
         updateModalProfitBadge();
       };
       box.querySelectorAll('[data-g]').forEach((el) => {
-        const handler = () => {
-          const i = Number(el.dataset.g);
-          const k = el.dataset.k;
-          if (k === 'received') state.modalGifts[i][k] = el.checked;
-          else if (k === 'amount') state.modalGifts[i][k] = el.value === '' ? 0 : Number(el.value);
-          else state.modalGifts[i][k] = el.value;
-          refreshSum();
-        };
-        el.oninput = handler;
-        el.onchange = handler;
+        const i = Number(el.dataset.g);
+        const k = el.dataset.k;
+        if (k === 'name' || k === 'memo') {
+          bindImeText(el, (val) => { state.modalGifts[i][k] = val; });
+        } else {
+          const handler = () => {
+            if (k === 'received') state.modalGifts[i][k] = el.checked;
+            else if (k === 'amount') state.modalGifts[i][k] = el.value === '' ? 0 : Number(el.value);
+            else state.modalGifts[i][k] = el.value;
+            refreshSum();
+          };
+          el.oninput = handler;
+          el.onchange = handler;
+        }
       });
       box.querySelectorAll('[data-g-del]').forEach((el) => {
         el.onclick = () => { state.modalGifts.splice(Number(el.dataset.gDel), 1); renderGiftsList(); updateModalProfitBadge(); };
@@ -1031,11 +1184,11 @@
       }
       box.innerHTML = state.modalAddons.map((a, i) => `
         <div class="sub-row addon-row">
-          <input class="input" type="text" lang="ko" placeholder="부가서비스명" data-a="${i}" data-k="name" value="${esc(a.name || '')}" />
+          <input class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" placeholder="부가서비스명" data-a="${i}" data-k="name" value="${esc(a.name || '')}" />
           <input class="input" type="number" min="0" step="10" placeholder="요금" data-a="${i}" data-k="fee" value="${esc(a.fee ?? '')}" />
           <input class="input" type="date" title="해지 예정일" data-a="${i}" data-k="cancelDueDate" value="${esc(a.cancelDueDate || '')}" />
           <label class="mini-check"><input type="checkbox" data-a="${i}" data-k="cancelled" ${a.cancelled ? 'checked' : ''} />해지됨</label>
-          <input class="input" type="text" lang="ko" placeholder="메모" data-a="${i}" data-k="memo" value="${esc(a.memo || '')}" />
+          <input class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" placeholder="메모" data-a="${i}" data-k="memo" value="${esc(a.memo || '')}" />
           <button class="btn btn-err btn-sm" type="button" data-a-del="${i}">삭제</button>
         </div>
       `).join('');
@@ -1044,16 +1197,20 @@
         $('addonsSum').textContent = `· 유지 중 월 ${fmtWon(f)}`;
       };
       box.querySelectorAll('[data-a]').forEach((el) => {
-        const handler = () => {
-          const i = Number(el.dataset.a);
-          const k = el.dataset.k;
-          if (k === 'cancelled') state.modalAddons[i][k] = el.checked;
-          else if (k === 'fee') state.modalAddons[i][k] = el.value === '' ? 0 : Number(el.value);
-          else state.modalAddons[i][k] = el.value;
-          refreshSum();
-        };
-        el.oninput = handler;
-        el.onchange = handler;
+        const i = Number(el.dataset.a);
+        const k = el.dataset.k;
+        if (k === 'name' || k === 'memo') {
+          bindImeText(el, (val) => { state.modalAddons[i][k] = val; });
+        } else {
+          const handler = () => {
+            if (k === 'cancelled') state.modalAddons[i][k] = el.checked;
+            else if (k === 'fee') state.modalAddons[i][k] = el.value === '' ? 0 : Number(el.value);
+            else state.modalAddons[i][k] = el.value;
+            refreshSum();
+          };
+          el.oninput = handler;
+          el.onchange = handler;
+        }
       });
       box.querySelectorAll('[data-a-del]').forEach((el) => {
         el.onclick = () => { state.modalAddons.splice(Number(el.dataset.aDel), 1); renderAddonsList(); };
@@ -1395,7 +1552,7 @@
     }
 
     function exportJson() {
-      const payload = { version: 'v5.3', exportedAt: new Date().toISOString(), lines: state.lines };
+      const payload = { version: 'v5.4', exportedAt: new Date().toISOString(), lines: state.lines };
       downloadBlob(`회선매니저_${formatDateObj(new Date())}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
     }
 
@@ -1465,10 +1622,7 @@
       $('tabGallery').onclick = () => switchTab('gallery');
       $('tabData').onclick = () => switchTab('data');
 
-      let searchComposing = false;
-      $('searchInput').addEventListener('compositionstart', () => { searchComposing = true; });
-      $('searchInput').addEventListener('compositionend', () => { searchComposing = false; renderLines(); });
-      $('searchInput').addEventListener('input', () => { if (!searchComposing) renderLines(); });
+      bindImeText($('searchInput'), () => renderLines());
 
       $('statusFilter').onchange = renderLines;
       $('networkFilter').onchange = renderLines;
