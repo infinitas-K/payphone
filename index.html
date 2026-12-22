@@ -729,17 +729,6 @@
       });
     }
 
-    function renderAll() {
-      renderKpi();
-      renderAlerts();
-      renderScheduleBoard();
-      renderLines();
-      renderGroupSummary('ownersSummary', (l) => (l.owner || '').trim() || '명의 미지정');
-      renderGroupSummary('paymentsSummary', (l) => (l.paymentMethod || '').trim() || '결제수단 미지정');
-      renderGalleryFilter();
-      renderGallery();
-    }
-
     function renderKpi() {
       const active = state.lines.filter((l) => l.status === 'active');
       const monthlyBase = active.reduce((s, l) => s + Number(l.baseFee || 0), 0);
