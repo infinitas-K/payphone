@@ -66,6 +66,12 @@
     .tab-btn { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: var(--pri-soft); color: var(--pri); }
 
+    .subtabs { display: inline-flex; gap: 6px; padding: 4px; background: #e2e8f0; border-radius: 10px; margin-bottom: 12px; }
+    .subtab-btn { border: none; background: transparent; padding: 6px 14px; border-radius: 7px; font-weight: 700; font-size: 13px; color: #475569; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .subtab-btn.active { background: #fff; color: var(--pri); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+    .subtab-cnt { font-size: 11.5px; padding: 1px 6px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+    .subtab-btn.active .subtab-cnt { background: var(--pri-soft); color: var(--pri); }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
     .kpi .k-label { font-size: 12px; color: var(--muted); }
@@ -218,6 +224,15 @@
 
       <!-- 회선 관리 뷰 -->
       <section id="viewLines">
+        <div class="subtabs" role="tablist" aria-label="회선 구분">
+          <button id="subtabActive" class="subtab-btn active" type="button" role="tab" aria-selected="true">
+            사용회선 <span id="activeBucketCount" class="subtab-cnt">0</span>
+          </button>
+          <button id="subtabClosed" class="subtab-btn" type="button" role="tab" aria-selected="false">
+            종료회선 <span id="closedBucketCount" class="subtab-cnt">0</span>
+          </button>
+        </div>
+
         <div id="kpiGrid" class="kpi-grid"></div>
         <div id="scheduleBoard" class="schedule-grid">
           <div class="schedule-card">
@@ -237,13 +252,7 @@
         </div>
         <div class="toolbar">
           <input id="searchInput" class="input search" type="search" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="번호, 통신사, 명의자, 기기 검색..." />
-          <select id="statusFilter" class="select">
-            <option value="all">상태 전체</option>
-            <option value="active">사용중</option>
-            <option value="paused">일시정지</option>
-            <option value="moved">번호이동</option>
-            <option value="closed">해지</option>
-          </select>
+          <select id="statusFilter" class="select"></select>
           <select id="networkFilter" class="select">
             <option value="all">망 전체</option>
             <option value="SKT">SKT</option>
@@ -335,6 +344,7 @@
                   <option value="moved">번호이동</option>
                   <option value="closed">해지</option>
                 </select>
+                <span id="fStatusBucketHint" style="font-size:11.5px;color:var(--muted);"></span>
               </div>
               <div class="field"><label for="fCarrier">통신사</label><input id="fCarrier" class="input" type="text" lang="ko" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="예: 모빙, 프리티" /></div>
               <div class="field">
@@ -462,6 +472,7 @@
     const SS_TOKEN = 'lm_token';
 
     const STATUS_LABEL = { active: '사용중', paused: '일시정지', moved: '번호이동', closed: '해지' };
+    const CLOSED_STATUSES = new Set(['moved', 'closed']);
     const CSV_HEADERS = [
       'id', 'phone', 'owner', 'device', 'simType', 'carrier', 'network', 'planName',
       'baseFee', 'openDate', 'minHoldDays', 'paymentMethod', 'billingDay', 'deviceSalePrice',
@@ -473,6 +484,7 @@
       lines: [],
       viewMode: localStorage.getItem(LS_VIEW) || (window.innerWidth < 760 ? 'card' : 'table'),
       activeTab: 'lines',
+      lineBucket: 'active', // 'active' (사용회선: active, paused) | 'closed' (종료회선: moved, closed)
       editingId: null,
       editingExpectedUpdatedAt: '',
       modalPayments: [],
@@ -486,6 +498,8 @@
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtWon = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
     const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const isClosedStatus = (st) => CLOSED_STATUSES.has(String(st || ''));
+    const bucketForStatus = (st) => (isClosedStatus(st) ? 'closed' : 'active');
 
     function bindImeText(el, onCommit) {
       if (!el) return;
@@ -559,9 +573,7 @@
       if (txt) txt.textContent = text;
     }
 
-    function getApiUrl() {
-      return DEFAULT_API_URL.trim();
-    }
+    function getApiUrl() { return DEFAULT_API_URL.trim(); }
 
     function saveToken(token, remember) {
       state.token = token;
@@ -648,13 +660,50 @@
       return '';
     }
 
+    function getBucketLines() {
+      return state.lines.filter((l) => bucketForStatus(l.status) === state.lineBucket);
+    }
+
+    function syncStatusFilterOptions() {
+      const sel = $('statusFilter');
+      if (!sel) return;
+      const prev = sel.value;
+      if (state.lineBucket === 'closed') {
+        sel.innerHTML = `
+          <option value="all">종료 전체</option>
+          <option value="moved">번호이동</option>
+          <option value="closed">해지</option>
+        `;
+      } else {
+        sel.innerHTML = `
+          <option value="all">사용 전체</option>
+          <option value="active">사용중</option>
+          <option value="paused">일시정지</option>
+        `;
+      }
+      sel.value = [...sel.options].some((o) => o.value === prev) ? prev : 'all';
+    }
+
+    function setLineBucket(bucket) {
+      state.lineBucket = bucket === 'closed' ? 'closed' : 'active';
+      $('subtabActive').classList.toggle('active', state.lineBucket === 'active');
+      $('subtabActive').setAttribute('aria-selected', String(state.lineBucket === 'active'));
+      $('subtabClosed').classList.toggle('active', state.lineBucket === 'closed');
+      $('subtabClosed').setAttribute('aria-selected', String(state.lineBucket === 'closed'));
+      $('scheduleBoard').classList.toggle('hidden', state.lineBucket === 'closed');
+      syncStatusFilterOptions();
+      renderKpi();
+      renderScheduleBoard();
+      renderLines();
+    }
+
     function getFilteredLines() {
       const q = ($('searchInput')?.value || '').trim().toLowerCase();
       const qDigits = q.replace(/\D/g, '');
       const st = $('statusFilter')?.value || 'all';
       const net = $('networkFilter')?.value || 'all';
 
-      return state.lines.filter((l) => {
+      return getBucketLines().filter((l) => {
         if (st !== 'all' && l.status !== st) return false;
         if (net !== 'all' && l.network !== net) return false;
         if (!q) return true;
@@ -665,7 +714,16 @@
       });
     }
 
+    function renderBucketCounts() {
+      const activeCnt = state.lines.filter((l) => !isClosedStatus(l.status)).length;
+      const closedCnt = state.lines.filter((l) => isClosedStatus(l.status)).length;
+      if ($('activeBucketCount')) $('activeBucketCount').textContent = String(activeCnt);
+      if ($('closedBucketCount')) $('closedBucketCount').textContent = String(closedCnt);
+    }
+
     function renderAll() {
+      renderBucketCounts();
+      syncStatusFilterOptions();
       renderKpi();
       renderScheduleBoard();
       renderLines();
@@ -677,20 +735,24 @@
     function renderKpi() {
       const grid = $('kpiGrid');
       if (!grid) return;
-      const active = state.lines.filter((l) => l.status === 'active');
-      const monthlyBase = active.reduce((s, l) => s + Number(l.baseFee || 0), 0);
-      const totalPay = state.lines.reduce((s, l) => s + calcLineMetrics(l).paySum, 0);
-      const totalGift = state.lines.reduce((s, l) => s + calcLineMetrics(l).giftAll, 0);
-      const totalSale = state.lines.reduce((s, l) => s + calcLineMetrics(l).deviceSalePrice, 0);
+      const bucketLines = getBucketLines();
+      const activeOnly = bucketLines.filter((l) => l.status === 'active');
+      const monthlyBase = activeOnly.reduce((s, l) => s + Number(l.baseFee || 0), 0);
+      const totalPay = bucketLines.reduce((s, l) => s + calcLineMetrics(l).paySum, 0);
+      const totalGift = bucketLines.reduce((s, l) => s + calcLineMetrics(l).giftAll, 0);
+      const totalSale = bucketLines.reduce((s, l) => s + calcLineMetrics(l).deviceSalePrice, 0);
       const totalProfit = totalSale + totalGift - totalPay;
-      const imgCount = state.lines.reduce((s, l) => s + (l.images ? l.images.length : 0), 0);
+      const imgCount = bucketLines.reduce((s, l) => s + (l.images ? l.images.length : 0), 0);
+
+      const firstLabel = state.lineBucket === 'closed' ? '종료 회선 수' : '사용중 / 사용회선';
+      const firstVal = state.lineBucket === 'closed' ? `${bucketLines.length}건` : `${activeOnly.length} / ${bucketLines.length}`;
 
       grid.innerHTML = `
-        <div class="kpi"><div class="k-label">사용중 / 전체 회선</div><div class="k-val">${active.length} / ${state.lines.length}</div></div>
+        <div class="kpi"><div class="k-label">${firstLabel}</div><div class="k-val">${firstVal}</div></div>
         <div class="kpi"><div class="k-label">월 기본요금 합계</div><div class="k-val">${fmtWon(monthlyBase)}</div></div>
         <div class="kpi"><div class="k-label">단말판매 + 사은품</div><div class="k-val" style="font-size:15px;">${fmtWon(totalSale + totalGift)}</div></div>
         <div class="kpi"><div class="k-label">누적 요금</div><div class="k-val" style="font-size:15px;">${fmtWon(totalPay)}</div></div>
-        <div class="kpi"><div class="k-label">총 순수익</div><div class="k-val ${profitClass(totalProfit)}">${fmtWon(totalProfit)}</div></div>
+        <div class="kpi"><div class="k-label">순수익</div><div class="k-val ${profitClass(totalProfit)}">${fmtWon(totalProfit)}</div></div>
         <div class="kpi"><div class="k-label">캡쳐본</div><div class="k-val">${imgCount}장</div></div>
       `;
     }
@@ -705,11 +767,11 @@
       const addonItems = [];
 
       state.lines.forEach((l) => {
-        if (l.status !== 'active') return;
+        if (isClosedStatus(l.status)) return;
         const m = calcLineMetrics(l);
         const phone = displayPhone(l.phone);
 
-        if (m.holdEnd) {
+        if (l.status === 'active' && m.holdEnd) {
           holdItems.push({
             lineId: l.id,
             phone,
@@ -798,7 +860,9 @@
       $('viewToggleBtn').textContent = state.viewMode === 'card' ? '표로 보기' : '카드로 보기';
 
       if (!list.length) {
-        box.innerHTML = `<div class="empty">표시할 회선이 없습니다. 우측 상단 <strong>+ 회선 추가</strong>로 등록해보세요.</div>`;
+        box.innerHTML = state.lineBucket === 'closed'
+          ? `<div class="empty">종료회선(번호이동·해지) 내역이 없습니다.</div>`
+          : `<div class="empty">표시할 사용회선이 없습니다. 우측 상단 <strong>+ 회선 추가</strong>로 등록해보세요.</div>`;
         return;
       }
 
@@ -876,15 +940,14 @@
       state.lines.forEach((l) => {
         const key = keyFn(l);
         if (!map.has(key)) {
-          map.set(key, { key, count: 0, active: 0, baseFee: 0, sale: 0, gift: 0, pay: 0, profit: 0 });
+          map.set(key, { key, count: 0, active: 0, closed: 0, baseFee: 0, sale: 0, gift: 0, pay: 0, profit: 0 });
         }
         const g = map.get(key);
         const m = calcLineMetrics(l);
         g.count += 1;
-        if (l.status === 'active') {
-          g.active += 1;
-          g.baseFee += Number(l.baseFee || 0);
-        }
+        if (isClosedStatus(l.status)) g.closed += 1;
+        else g.active += 1;
+        if (l.status === 'active') g.baseFee += Number(l.baseFee || 0);
         g.sale += m.deviceSalePrice;
         g.gift += m.giftAll;
         g.pay += m.paySum;
@@ -896,7 +959,7 @@
         <div class="summary-card">
           <h3>
             <span>${esc(g.key)}</span>
-            <span class="badge b-net">${g.active}/${g.count}회선</span>
+            <span class="badge b-net">사용 ${g.active} · 종료 ${g.closed}</span>
           </h3>
           <div class="summary-rows">
             <div><div class="lbl">월 기본요금</div><div class="val">${fmtWon(g.baseFee)}</div></div>
@@ -972,6 +1035,13 @@
       badge.textContent = `순수익 ${fmtWon(profit)} (판매 ${fmtWon(sale)} + 사은품 ${fmtWon(gift)} - 요금 ${fmtWon(pay)})`;
     }
 
+    function updateStatusBucketHint() {
+      const st = $('fStatus').value;
+      $('fStatusBucketHint').textContent = isClosedStatus(st)
+        ? '저장 시 종료회선 탭으로 이동합니다.'
+        : '저장 시 사용회선 탭에 표시됩니다.';
+    }
+
     function openLineModal(lineId = null) {
       const l = lineId ? state.lines.find((x) => x.id === lineId) : null;
       state.editingId = l ? l.id : null;
@@ -980,7 +1050,8 @@
       $('lineModalTitle').textContent = l ? `회선 수정 · ${displayPhone(l.phone)}` : '회선 추가';
       $('fPhone').value = formatPhone(l?.phone);
       $('fOwner').value = l?.owner || '';
-      $('fStatus').value = l?.status || 'active';
+      $('fStatus').value = l?.status || (state.lineBucket === 'closed' ? 'closed' : 'active');
+      updateStatusBucketHint();
       $('fCarrier').value = l?.carrier || '';
       $('fNetwork').value = l?.network || '';
       $('fSimType').value = l?.simType || 'USIM';
@@ -1191,11 +1262,14 @@
       const phone = formatPhone($('fPhone').value);
       if (!phone) { toast('회선번호를 입력하세요.', 'err'); $('fPhone').focus(); return; }
 
+      const status = $('fStatus').value;
+      const targetBucket = bucketForStatus(status);
+
       const lineObj = {
         id: state.editingId || uid('line'),
         phone,
         owner: $('fOwner').value.trim(),
-        status: $('fStatus').value,
+        status,
         carrier: $('fCarrier').value.trim(),
         network: $('fNetwork').value.trim(),
         simType: $('fSimType').value,
@@ -1234,9 +1308,12 @@
           toast(res.message || '저장에 실패했습니다.', 'err');
           return;
         }
-        toast('저장되었습니다.', 'ok');
+        state.lineBucket = targetBucket;
+        $('statusFilter').value = 'all';
+        toast(targetBucket === 'closed' ? '종료회선으로 이동해 저장했습니다.' : '저장되었습니다.', 'ok');
         closeLineModal();
         await loadLines();
+        setLineBucket(targetBucket);
       } catch (err) {
         setStatus('err', '저장 오류');
         toast(err.message || '네트워크 오류', 'err');
@@ -1381,7 +1458,7 @@
     function openQuickImgModal() {
       if (!state.lines.length) { toast('먼저 회선을 추가하세요.', 'err'); return; }
       $('quickImgLine').innerHTML = state.lines.map((l) =>
-        `<option value="${esc(l.id)}">${esc(displayPhone(l.phone))}</option>`
+        `<option value="${esc(l.id)}">${esc(displayPhone(l.phone))} (${esc(STATUS_LABEL[l.status] || l.status)})</option>`
       ).join('');
       $('quickImgTitle').value = '';
       $('quickImgMemo').value = '';
@@ -1550,6 +1627,9 @@
       $('tabGallery').onclick = () => switchTab('gallery');
       $('tabData').onclick = () => switchTab('data');
 
+      $('subtabActive').onclick = () => setLineBucket('active');
+      $('subtabClosed').onclick = () => setLineBucket('closed');
+
       bindImeText($('searchInput'), () => renderLines());
 
       $('statusFilter').onchange = renderLines;
@@ -1571,6 +1651,7 @@
       });
       $('fPhone').addEventListener('blur', (e) => { e.target.value = formatPhone(e.target.value); });
 
+      $('fStatus').onchange = updateStatusBucketHint;
       $('fDeviceSalePrice').addEventListener('input', updateModalProfitBadge);
       $('fOpenDate').onchange = updateHoldPreview;
       $('fMinHoldDays').oninput = updateHoldPreview;
@@ -1662,6 +1743,7 @@
 
     async function init() {
       bindEvents();
+      syncStatusFilterOptions();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
