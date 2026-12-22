@@ -5,7 +5,7 @@
  * - index.html 수정 후 반영이 안 될 때는 CACHE_NAME 숫자를 올려주세요 (예: v5-2)
  */
 
-const CACHE_NAME = 'line-manager-shell-v5-1';
+const CACHE_NAME = 'line-manager-shell-v5-2';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 const ICON_ASSETS = ['./icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
